@@ -307,7 +307,7 @@
 
   <section aria-labelledby="pricing" id="pricing-section">
     <p class="label" id="pricing">Pricing</p>
-    <div class="sale" id="sale" hidden><span>🎓 <strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</span><span id="sale-ends"></span></div>
+    <div class="sale" id="sale" hidden><span>🎓 <strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</span></div>
     <div class="plans">
       <article class="plan">
         <h3>Free</h3>
@@ -386,7 +386,6 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
         const was = document.getElementById("pro-was"); was.textContent = money(p.yearly_cents); was.hidden = false;
         document.getElementById("sale-name").textContent = p.sale_name || "Sale";
         document.getElementById("sale-pct").textContent = p.sale_percent;
-        document.getElementById("sale-ends").textContent = "Ends " + ends.toLocaleDateString("en-AU", { day: "numeric", month: "long" });
         document.getElementById("sale").hidden = false;
       }
     }).catch(() => {});
