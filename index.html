@@ -14,7 +14,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
-<script>document.documentElement.classList.add("js");</script>
+<script>document.documentElement.classList.add("js");
+// December (the visitor's own date) or ?christmas: the Christmas version of the page.
+if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) document.documentElement.classList.add("festive");</script>
 <style>
   /* "The Timetable": ClassGuard's site is built from its own artifact, the school day: ruled rows, period blocks, and a lock
      that fills a block green. One accent, one band, one button system. Motion: the authored "lock" moment, plus content that
@@ -31,6 +33,7 @@
   @media (max-width: 640px) { :root { --gutter: 20px; } }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   :root[data-theme="dark"] body { letter-spacing: 0.01em; }
   a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
@@ -325,6 +328,66 @@
     @keyframes ticker { to { transform: translateX(-50%); } }
   }
 
+  /* Account: sign in, get Pro, manage the subscription. */
+  .acct-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 40px; padding: 0 10px; border: 0; background: transparent; cursor: pointer;
+              border-radius: var(--r-control); color: var(--muted); font: 500 15px var(--text); transition: background-color 150ms ease, color 150ms ease; }
+  .acct-btn:hover { background: var(--panel2); color: var(--ink); }
+  .acct-btn svg { width: 22px; height: 22px; }
+  .acct-btn .who { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: var(--btn-ink); font: 500 13px var(--text); }
+  @media (max-width: 760px) { .acct-btn span:not(.who) { display: none; } .acct-btn { width: 40px; padding: 0; justify-content: center; } }
+  dialog.acct { border: 1px solid var(--line); border-radius: var(--r-frame); padding: 0; width: min(440px, calc(100vw - 32px)); background: var(--panel); color: var(--ink);
+                box-shadow: 0 24px 60px var(--shadow); font: 400 16px/1.55 var(--text); }
+  dialog.acct::backdrop { background: rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
+  .acct-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 22px 4px; }
+  .acct-head h2 { font-size: 24px; letter-spacing: -0.01em; }
+  .acct-close { width: 40px; height: 40px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; }
+  .acct-close:hover { background: var(--panel2); color: var(--ink); }
+  .acct-body { padding: 8px 22px 22px; display: grid; gap: 14px; }
+  .acct-body .btn { width: 100%; }
+  .acct-body .fine { margin: 0; font-size: 13px; color: var(--muted); }
+  .acct-who { padding: 14px 16px; border-radius: var(--r-panel); background: var(--panel2); }
+  .acct-who b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+  .acct-who span { font-size: 15px; color: var(--muted); }
+  .acct-body .err { margin: 0; color: var(--danger); font-size: 14px; }
+  .linkbtn { justify-self: start; border: 0; background: none; padding: 6px 0; color: var(--muted); font: 500 15px var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .linkbtn:hover { color: var(--ink); }
+  .g-mark { width: 18px; height: 18px; background: #fff; border-radius: 50%; padding: 2px; }
+  .compare .trial-note { display: block; margin-top: 10px; font: 400 13px/1.4 var(--text); color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog.acct[open] { animation: acct-in 260ms var(--ease-out); }
+    @keyframes acct-in { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+  }
+
+  /* ---- Christmas (html.festive: December, or ?christmas) ---- */
+  .advent-sec { display: none; }
+  .festive .advent-sec { display: block; }
+  .advent-wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+  .advent-wrap .section-head { margin-bottom: 0; }
+  .advent { padding: 24px; }
+  .advent-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .advent-top b { font: 500 20px/1.2 var(--display); }
+  .advent-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .aday { position: relative; aspect-ratio: 1; border-radius: var(--r-control); border: 1px solid var(--line); display: grid; place-items: center; font: 500 15px var(--text);
+          color: var(--muted); font-variant-numeric: tabular-nums; }
+  .aday.filled { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+  .aday.missed { background: var(--panel2); border-color: transparent; color: var(--faint); text-decoration: line-through; }
+  .aday.today { border: 2px dashed var(--accent); color: var(--ink); }
+  .aday.d24.filled, .aday.d24.today { box-shadow: 0 0 0 3px color-mix(in srgb, #d64545 55%, transparent); }
+  .advent-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 15px; color: var(--muted); }
+  .advent-foot b { color: var(--ink); font-weight: 500; }
+  @media (max-width: 900px) { .advent-wrap { grid-template-columns: 1fr; gap: 32px; } }
+  @media (max-width: 420px) { .advent { padding: 16px; } .advent-grid { gap: 6px; } .aday { font-size: 13px; } }
+  .festive .ticker li::after { background: color-mix(in srgb, #e5484d 80%, currentColor); opacity: 1; }
+  .band { position: relative; overflow: hidden; }
+  .band > .wrap { position: relative; z-index: 1; }
+  .snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .advent-grid .aday { transition: background-color 300ms ease, border-color 300ms ease, color 300ms ease, transform 300ms var(--ease-out); }
+    .js .advent-grid:not(.go) .aday.filled, .js .advent-grid:not(.go) .aday.missed { background: transparent; border-color: var(--line); color: var(--muted); text-decoration: none; transform: scale(.9); }
+    .aday.today { animation: breathe 2.4s ease-in-out infinite; }
+    @keyframes breathe { 50% { transform: scale(1.06); } }
+  }
+
   /* Support: Discord, the address, and a form that opens the visitor's email app. */
   .support { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
   .support .lead { margin-top: 16px; }
@@ -409,6 +472,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.75"/></symbol>
     <symbol id="i-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="3.75"/><path d="M4.75 20c.9-3.6 3.8-5.5 7.25-5.5s6.35 1.9 7.25 5.5"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   </defs>
@@ -421,6 +485,7 @@
       <a href="#how">How it works</a><a href="#parents">Parents</a><a href="#pricing">Pricing</a><a href="#help">Help</a>
     </div>
     <div class="tools">
+      <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-user"/></svg><span id="acct-label">Sign in</span></button>
       <a class="icon-btn" href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener" aria-label="ClassGuard Discord server" title="ClassGuard Discord"><svg aria-hidden="true"><use href="#i-discord"/></svg></a>
       <button id="cg-gear" class="cg-gear inline"></button>
       <a class="btn small" href="#support">Support</a>
@@ -531,6 +596,20 @@
     </div>
   </section>
 
+  <section class="advent-sec" id="advent" aria-labelledby="advent-title">
+    <div class="wrap advent-wrap">
+      <div class="section-head reveal">
+        <h2 id="advent-title">An advent calendar that runs on homework</h2>
+        <p class="lead">Every December, ClassGuard's home screen counts down to Christmas. A day fills in when that day's homework is done on time, so the run to the holidays stays on track.</p>
+      </div>
+      <div class="panel advent reveal" style="--rd:120ms" role="img" aria-label="Example advent calendar: most days filled in, one missed">
+        <div class="advent-top" aria-hidden="true"><b>December</b><span class="eg">Example</span></div>
+        <div class="advent-grid" id="advent-grid" aria-hidden="true"></div>
+        <div class="advent-foot" aria-hidden="true"><span id="advent-streak"></span><span id="advent-left"></span></div>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="week-title">
     <div class="wrap">
       <div class="section-head reveal">
@@ -622,7 +701,7 @@
           <tr>
             <th scope="col"><span class="plan-name" style="font-size:18px">What's included</span></th>
             <th scope="col"><span class="plan-name">Free</span><span class="price">$0</span><span class="per">forever</span><a class="btn" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a></th>
-            <th scope="col"><span class="plan-name">Pro</span><span class="price"><span id="pro-yearly">$39</span><s id="pro-was" hidden>$39</s></span><span class="per">a year, or <span id="pro-monthly" class="num">$4.99</span> a month</span><a class="btn primary" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Try Pro free</a></th>
+            <th scope="col"><span class="plan-name">Pro</span><span class="price"><span id="pro-yearly">$39</span><s id="pro-was" hidden>$39</s></span><span class="per">a year, or <span id="pro-monthly" class="num">$4.99</span> a month</span><button type="button" class="btn primary" data-buy="yearly">Get Pro</button><span class="trial-note">Or try it free for 14 days in the app.</span></th>
           </tr>
         </thead>
         <tbody>
@@ -698,6 +777,29 @@
   </section>
 </main>
 
+<dialog class="acct" id="acct" aria-labelledby="acct-title">
+  <div class="acct-head"><h2 id="acct-title">Your ClassGuard account</h2><button type="button" class="acct-close" id="acct-close" aria-label="Close">×</button></div>
+  <div class="acct-body" id="acct-signed-out">
+    <p class="muted">Sign in with the Google account you use in ClassGuard to get Pro or manage your subscription.</p>
+    <p class="sent" id="acct-intent" hidden></p>
+    <button type="button" class="btn primary" id="acct-google"><svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.4a4.6 4.6 0 0 1-2 3.03v2.5h3.23c1.9-1.75 2.97-4.32 2.97-7.34Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.23-2.5c-.9.6-2.04.95-3.39.95-2.6 0-4.8-1.76-5.6-4.12H3.07v2.58A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96L6.4 13.9Z"/><path fill="#EA4335" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.52L6.4 10.1C7.2 7.74 9.4 5.98 12 5.98Z"/></svg>Sign in with Google</button>
+    <p class="fine">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Parents: the <a href="parent.html">parent page</a> is where you see your child's week.</p>
+    <p class="err" id="acct-err-out" role="alert" hidden></p>
+  </div>
+  <div class="acct-body" id="acct-signed-in" hidden>
+    <div class="acct-who"><b id="acct-email"></b><span id="acct-plan">Checking your plan…</span></div>
+    <p class="sent" id="acct-intent-in" hidden></p>
+    <div id="acct-buy" style="display:grid;gap:10px" hidden>
+      <button type="button" class="btn primary" data-buy="yearly">Get Pro yearly · <span class="num" data-price="yearly">$39</span></button>
+      <button type="button" class="btn" data-buy="monthly">Get Pro monthly · <span class="num" data-price="monthly">$4.99</span></button>
+      <p class="fine">You'll pay on Stripe's secure page; your card details never reach ClassGuard. Pro reaches your computers automatically, and you can cancel any time.</p>
+    </div>
+    <button type="button" class="btn" id="acct-manage" hidden>Manage subscription, receipts and card</button>
+    <p class="err" id="acct-err" role="alert" hidden></p>
+    <button type="button" class="linkbtn" id="acct-signout">Sign out</button>
+  </div>
+</dialog>
+
 <footer>
   <div class="wrap">
     <span>© 2026 ClassGuard</span>
@@ -715,6 +817,7 @@
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>
 // A parent signing in on parent.html comes back here (the address Google sign-in may return to);
 // send them on to the dashboard with the sign-in code.
@@ -730,23 +833,34 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   const files = { win: "ClassGuardDownloader.exe", mac: "ClassGuard-Installer.dmg" };
   const names = { win: "Windows", mac: "Mac" };
 
-  // Live pricing and the current sale, from ClassGuard's public pricing table.
+  // Live pricing and the current sale, from ClassGuard's public pricing table. While a sale runs, the banner is about
+  // the sale; when it ends (even with the page open), prices and the banner go back to normal by themselves.
+  const money = (c) => c % 100 === 0 ? "$" + c / 100 : "$" + (c / 100).toFixed(2);
+  const applyPricing = (p) => {
+    const now = Date.now(), ends = p.sale_ends_at ? Date.parse(p.sale_ends_at) : 0;
+    const sale = !!p.sale_percent && ends > now && (p.sale_applies_to === "yearly" || p.sale_applies_to === "both");
+    const yearly = sale ? Math.round(p.yearly_cents * (100 - p.sale_percent) / 100) : p.yearly_cents;
+    document.getElementById("pro-monthly").textContent = money(p.monthly_cents);
+    document.getElementById("pro-yearly").textContent = money(yearly);
+    const was = document.getElementById("pro-was"); was.textContent = money(p.yearly_cents); was.hidden = !sale;
+    document.getElementById("sale").hidden = !sale;
+    document.querySelectorAll('[data-price="yearly"]').forEach((e) => { e.textContent = money(yearly) + " a year"; });
+    document.querySelectorAll('[data-price="monthly"]').forEach((e) => { e.textContent = money(p.monthly_cents) + " a month"; });
+    if (sale) {
+      const name = p.sale_name || "Sale";
+      document.getElementById("sale-name").textContent = name;
+      document.getElementById("sale-pct").textContent = p.sale_percent;
+      const end = new Date(ends), left = ends - now;
+      const when = left < 864e5 && end.getDate() === new Date().getDate() ? "Ends tonight"
+        : "Ends " + end.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
+      window.cgSale = [[`${name}: ${p.sale_percent}% off your first year of Pro`, true], [`Pro for ${money(yearly)} a year, down from ${money(p.yearly_cents)}`],
+                       [when], ["Start with 14 days of Pro free"], [`${name}: ${p.sale_percent}% off Pro`, true], ["Free for Mac and Windows"]];
+      if (left < 2147483000) setTimeout(() => applyPricing(p), left + 1000);
+    } else window.cgSale = null;
+    if (window.cgTicker) window.cgTicker();
+  };
   fetch("https://lygaythvmuqscdfpjnfk.supabase.co/rest/v1/pricing?id=eq.pro&select=*", { headers: { apikey: "sb_publishable_lb8X5WE6tg63BF6RMEL_Gw_JoV-UsNj" } })
-    .then((r) => r.ok ? r.json() : []).then(([p]) => {
-      if (!p) return;
-      const money = (c) => c % 100 === 0 ? "$" + c / 100 : "$" + (c / 100).toFixed(2);
-      document.getElementById("pro-monthly").textContent = money(p.monthly_cents);
-      const ends = p.sale_ends_at ? new Date(p.sale_ends_at) : null;
-      const sale = p.sale_percent && ends && ends > new Date() && (p.sale_applies_to === "yearly" || p.sale_applies_to === "both");
-      document.getElementById("pro-yearly").textContent = money(sale ? Math.round(p.yearly_cents * (100 - p.sale_percent) / 100) : p.yearly_cents);
-      if (sale) {
-        const was = document.getElementById("pro-was"); was.textContent = money(p.yearly_cents); was.hidden = false;
-        document.getElementById("sale-name").textContent = p.sale_name || "Sale";
-        document.getElementById("sale-pct").textContent = p.sale_percent;
-        document.getElementById("sale").hidden = false;
-        if (window.cgTickerAdd) window.cgTickerAdd(`${p.sale_name || "Sale"}: ${p.sale_percent}% off your first year of Pro`, true);
-      }
-    }).catch(() => {});
+    .then((r) => r.ok ? r.json() : []).then(([p]) => { if (p) applyPricing(p); }).catch(() => {});
 
   // Which computer is this? Prefer the modern hint, fall back to the user agent.
   const platform = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
@@ -937,13 +1051,123 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   watch(phone, () => { if (still.matches) return;
     setTimeout(() => { document.getElementById("ph-toast").classList.add("show"); document.getElementById("ph-request").classList.add("flash"); }, 500); });
 
-  // The moving banner: a second copy (for a seamless loop), and room for the current sale at the front.
+  // The moving banner: the sale while one runs (window.cgSale, from the pricing script), otherwise the usual points,
+  // or Christmas ones in December. A second copy makes the loop seamless.
+  const festive = document.documentElement.classList.contains("festive");
   const tlist = document.getElementById("ticker-list");
   if (tlist) {
+    const usual = [...tlist.children].map((li) => [li.textContent]);
+    const xmas = [["Merry Christmas from ClassGuard", true], ["Holiday Mode for the summer break"], ["An advent calendar that fills in with homework done on time"],
+                  ["Free for Mac and Windows"], ["Parents see the week on their phone"], ["14 days of Pro free, no card needed"]];
     const copy = tlist.cloneNode(true); copy.removeAttribute("id"); copy.setAttribute("aria-hidden", "true"); tlist.after(copy);
     const speed = () => tlist.parentElement.style.setProperty("--ticker-s", Math.max(25, tlist.offsetWidth / 45) + "s");   // ~45px a second
-    window.cgTickerAdd = (text, hot) => { for (const l of [tlist, copy]) { const li = document.createElement("li"); li.textContent = text; if (hot) li.className = "hot"; l.prepend(li); } speed(); };
-    speed(); if (document.fonts) document.fonts.ready.then(speed);
+    window.cgTicker = () => {
+      const items = window.cgSale || (festive ? xmas : usual);
+      for (const l of [tlist, copy]) l.replaceChildren(...items.map(([text, hot]) => { const li = document.createElement("li"); li.textContent = text; if (hot) li.className = "hot"; return li; }));
+      tlist.closest(".ticker").classList.toggle("on-sale", !!window.cgSale);
+      speed();
+    };
+    window.cgTicker(); if (document.fonts) document.fonts.ready.then(speed);
+  }
+
+  // Christmas: the advent calendar example and snow over the parents band.
+  if (festive) {
+    const grid = document.getElementById("advent-grid");
+    const now = new Date(), today = now.getMonth() === 11 ? now.getDate() : 9;
+    if (grid) {
+      for (let d = 1; d <= 24; d++) {
+        const c = document.createElement("div");
+        c.className = "aday d" + d + (d < today ? (d === 4 ? " missed" : " filled") : d === today ? " today" : "");
+        c.textContent = d; c.style.transitionDelay = `${d * 35}ms`; grid.append(c);
+      }
+      let streak = 0; for (let d = Math.min(today - 1, 24); d >= 1 && d !== 4; d--) streak++;
+      document.getElementById("advent-streak").innerHTML = today > 24 ? "<b>Merry Christmas!</b>" : `<b>${streak} ${streak === 1 ? "day" : "days"}</b> in a row`;
+      document.getElementById("advent-left").textContent = today <= 24 ? `${25 - today} ${25 - today === 1 ? "sleep" : "sleeps"} to Christmas` : "";
+      watch(grid.closest(".advent"), () => grid.classList.add("go"));
+    }
+    const band = document.getElementById("parents");
+    if (band && !still.matches) {
+      const cv = document.createElement("canvas"); cv.className = "snow"; cv.setAttribute("aria-hidden", "true"); band.prepend(cv);
+      const ctx = cv.getContext("2d"); let W = 0, H = 0, flakes = [], on = false, raf = 0;
+      const size = () => { const r = devicePixelRatio || 1; W = band.clientWidth; H = band.clientHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+        flakes = Array.from({ length: Math.round(W * H / 14000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.2, v: 0.25 + Math.random() * 0.6, p: Math.random() * 6.28 })); };
+      const frame = () => { ctx.clearRect(0, 0, W, H);
+        for (const f of flakes) { f.y += f.v; f.p += 0.01; f.x += Math.sin(f.p) * 0.3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+          ctx.globalAlpha = 0.35 + f.r / 6; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+        raf = on ? requestAnimationFrame(frame) : 0; };
+      size(); addEventListener("resize", size);
+      if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { on = e.isIntersecting && !document.hidden; if (on && !raf) raf = requestAnimationFrame(frame); }).observe(band);
+    }
+  }
+
+  // Account: sign in with Google (the same account as in ClassGuard), then get Pro on Stripe or manage it.
+  const API = "https://lygaythvmuqscdfpjnfk.supabase.co", KEY = "sb_publishable_lb8X5WE6tg63BF6RMEL_Gw_JoV-UsNj";
+  const sb = window.supabase ? supabase.createClient(API, KEY, { auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true } }) : null;
+  const dlg = document.getElementById("acct"), $ = (id) => document.getElementById(id);
+  let session = null;
+  const say = (id, msg) => { const e = $(id); e.textContent = msg || ""; e.hidden = !msg; };
+  const day = (v) => new Date(v).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+  const openAcct = () => { if (!dlg.open) dlg.showModal(); };
+  $("acct-btn").addEventListener("click", openAcct);
+  $("acct-close").addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  const render = async () => {
+    const user = session && session.user;
+    $("acct-signed-out").hidden = !!user; $("acct-signed-in").hidden = !user;
+    $("acct-label").textContent = user ? "Account" : "Sign in";
+    const btn = $("acct-btn"), old = btn.querySelector(".who"); if (old) old.remove();
+    btn.querySelector("svg").style.display = user ? "none" : "";
+    if (user) { const w = document.createElement("span"); w.className = "who"; w.setAttribute("aria-hidden", "true"); w.textContent = (user.email || "?")[0].toUpperCase(); btn.prepend(w); }
+    btn.setAttribute("aria-label", user ? `Account: ${user.email}` : "Sign in");
+    if (!user) return;
+    $("acct-email").textContent = user.email || "Signed in";
+    const { data } = await sb.from("profiles").select("*").eq("user_id", user.id).maybeSingle();
+    const pr = data || {}, now = Date.now();
+    let plan = "Free plan", paid = false;
+    if (pr.plan === "active") { paid = true; plan = `ClassGuard Pro, ${pr.billing_interval || "paid"}` + (pr.current_period_end ? (pr.cancel_at_period_end ? `, ends ${day(pr.current_period_end)}` : `, renews ${day(pr.current_period_end)}`) : ""); }
+    else if (pr.plan === "trial" && pr.trial_ends_at && Date.parse(pr.trial_ends_at) > now) plan = `Pro trial until ${day(pr.trial_ends_at)}`;
+    else if (pr.plan === "early_access") plan = "ClassGuard Pro (early access)";
+    $("acct-plan").textContent = plan;
+    $("acct-buy").hidden = paid; $("acct-manage").hidden = !pr.stripe_customer_id;
+  };
+  const call = async (fn, body) => {
+    const { data } = await sb.auth.getSession(); const t = data.session && data.session.access_token;
+    if (!t) throw new Error("Sign in again.");
+    const r = await fetch(`${API}/functions/v1/${fn}`, { method: "POST", headers: { Authorization: "Bearer " + t, apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.url) throw new Error(out.error || "Something went wrong. Try again in a minute.");
+    return out;
+  };
+  const go = async (btn, fn, body) => {
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Opening Stripe…"; say("acct-err", "");
+    try { location.href = (await call(fn, body)).url; }
+    catch (e) { say("acct-err", e.message); btn.disabled = false; btn.innerHTML = label; openAcct(); }
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-buy]"); if (!b) return;
+    const interval = b.dataset.buy;
+    if (!sb) { location.href = "#support"; return; }
+    if (!session) {
+      try { localStorage.setItem("cg.buy", interval); } catch (x) {}
+      say("acct-intent", "Sign in first, then you'll choose how to pay for Pro."); openAcct(); return;
+    }
+    go(b, "checkout", { interval });
+  });
+  $("acct-manage").addEventListener("click", (e) => go(e.currentTarget, "portal"));
+  $("acct-google").addEventListener("click", async () => {
+    if (!sb) { say("acct-err-out", "Sign-in couldn't load. Check your connection and try again."); return; }
+    try { localStorage.removeItem("cg.parentReturn"); } catch (x) {}
+    const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: "https://classguard.app/" } });
+    if (error) say("acct-err-out", "Couldn't start sign-in. Try again.");
+  });
+  $("acct-signout").addEventListener("click", async () => { await sb.auth.signOut(); session = null; render(); dlg.close(); });
+  if (sb) {
+    sb.auth.onAuthStateChange((_e, s) => { session = s; render(); });
+    sb.auth.getSession().then(({ data }) => {
+      session = data.session; render();
+      let want = null; try { want = localStorage.getItem("cg.buy"); localStorage.removeItem("cg.buy"); } catch (x) {}
+      if (session && want) { say("acct-intent-in", "You're signed in. Choose how you'd like to pay for Pro."); openAcct(); }
+    });
   }
 
   // The nav gets a soft shadow once the page scrolls.
