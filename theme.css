@@ -1,38 +1,45 @@
-/* ClassGuard website colours, light and dark: a calm, paper-like look (white or soft charcoal pages, near-black ink, pastel
-   tints for cards), with ClassGuard green for accents. theme.js sets data-theme on <html> from the visitor's choice (System,
-   Light or Dark); without JavaScript the system setting is used. --btn is the solid button colour; --tint-* are card tints. */
+/* ClassGuard website colours ("The Timetable"): a cool, slightly green-tinted ground, near-black green ink, one green accent
+   (buttons, links, focus, locked periods) and a deep green band. Light and dark are designed separately, not inverted.
+   theme.js sets data-theme on <html> from the visitor's choice (System, Light or Dark); without JavaScript the system setting
+   is used. Every text pair here meets WCAG AA (4.5:1). --btn is the filled button; --band is the one full-width brand band. */
 :root, :root[data-theme="dark"] {
-  --bg: #191919; --panel: #202020; --panel2: #252525; --line: #2f2f2f; --ink: #e9e9e7; --muted: #a3a3a0; --faint: #8f8f8b;
-  --accent: #6fcf97; --accent-hover: #86dba9; --accent-ink: #0f1a13; --accent-dim: #243128;
-  --btn: #f2f2f0; --btn-hover: #ffffff; --btn-ink: #191919; --soft: #2c2c2b; --soft-hover: #353534;
-  --tint-yellow: #372e20; --tint-blue: #1f282d; --tint-green: #242b26; --tint-purple: #2a2430; --tint-pink: #2e2328; --tint-orange: #36291f; --tint-gray: #252525;
-  --warn: #e6c069; --warn-dim: #372e20; --warn-line: #4a3d24;
-  --danger: #f0938a; --danger-dim: #36221f; --danger-line: #4d2c28;
-  --glow: rgba(111, 207, 151, 0.10); --shadow: rgba(0, 0, 0, 0.5); --chart-on: #4dab7a; --chart-late: #d39a3c;
+  --bg: #0e1411; --panel: #161e1a; --panel2: #1d2722; --line: rgba(255,255,255,0.08); --line-strong: #6b7d74; --ink: #e6eeea; --muted: #9db0a6; --faint: #8a9c93;
+  --accent: #6fcf97; --accent-hover: #8adbab; --accent-ink: #0b2618; --accent-dim: #1d2722;
+  --btn: #6fcf97; --btn-hover: #8adbab; --btn-ink: #0b2618; --soft: #1d2722; --soft-hover: #243029;
+  --band: #13382a; --band-ink: #ffffff; --band-muted: #cfe8da;
+  --tint-yellow: #22211a; --tint-blue: #19222a; --tint-green: #1a2620; --tint-purple: #1f1f28; --tint-pink: #261d22; --tint-orange: #26201a; --tint-gray: #1b2320;
+  --warn: #f59e0b; --warn-dim: #2a2012; --warn-line: #4a3a1c;
+  --danger: #f87171; --danger-dim: #2c1716; --danger-line: #4a2420;
+  --glow: rgba(111, 207, 151, 0.10); --shadow: rgba(0, 0, 0, 0.45); --chart-on: #6fcf97; --chart-late: #f59e0b;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg: #ffffff; --panel: #ffffff; --panel2: #f7f6f3; --line: #e9e9e7; --ink: #191919; --muted: #6f6e69; --faint: #706f6a;
-    --accent: #2a7a55; --accent-hover: #226646; --accent-ink: #ffffff; --accent-dim: #edf3ec;
-    --btn: #191919; --btn-hover: #000000; --btn-ink: #ffffff; --soft: #f1f1ef; --soft-hover: #e9e9e6;
-    --tint-yellow: #fbf3db; --tint-blue: #e7f3f8; --tint-green: #edf3ec; --tint-purple: #f6f3f9; --tint-pink: #faf1f5; --tint-orange: #fbecdd; --tint-gray: #f1f1ef;
-    --warn: #956400; --warn-dim: #fbf3db; --warn-line: #f1e2b4;
-    --danger: #c4413a; --danger-dim: #fdebec; --danger-line: #f6cdcc;
-    --glow: rgba(42, 122, 85, 0.08); --shadow: rgba(15, 15, 15, 0.10); --chart-on: #2a9d6c; --chart-late: #c97a1a;
+    --bg: #f6f8f7; --panel: #ffffff; --panel2: #e7f2ec; --line: #d6e0da; --line-strong: #74867d; --ink: #14201a; --muted: #4b5b53; --faint: #5a6a62;
+    --accent: #2a7a55; --accent-hover: #236848; --accent-ink: #ffffff; --accent-dim: #e7f2ec;
+    --btn: #2a7a55; --btn-hover: #236848; --btn-ink: #ffffff; --soft: #e7f2ec; --soft-hover: #dbeae2;
+    --band: #1d5a3f; --band-ink: #ffffff; --band-muted: #cfe8da;
+    --tint-yellow: #f3f0e2; --tint-blue: #e6eff3; --tint-green: #e7f2ec; --tint-purple: #edeef3; --tint-pink: #f3ebee; --tint-orange: #f4ece3; --tint-gray: #eef1ef;
+    --warn: #b45309; --warn-dim: #fbf0e1; --warn-line: #efd6b2;
+    --danger: #b42318; --danger-dim: #fbe9e7; --danger-line: #f2c6c0;
+    --glow: rgba(42, 122, 85, 0.08); --shadow: rgba(20, 32, 26, 0.10); --chart-on: #2a7a55; --chart-late: #b45309;
     color-scheme: light;
   }
 }
 :root[data-theme="light"] {
-  --bg: #ffffff; --panel: #ffffff; --panel2: #f7f6f3; --line: #e9e9e7; --ink: #191919; --muted: #6f6e69; --faint: #706f6a;
-  --accent: #2a7a55; --accent-hover: #226646; --accent-ink: #ffffff; --accent-dim: #edf3ec;
-  --btn: #191919; --btn-hover: #000000; --btn-ink: #ffffff; --soft: #f1f1ef; --soft-hover: #e9e9e6;
-  --tint-yellow: #fbf3db; --tint-blue: #e7f3f8; --tint-green: #edf3ec; --tint-purple: #f6f3f9; --tint-pink: #faf1f5; --tint-orange: #fbecdd; --tint-gray: #f1f1ef;
-  --warn: #956400; --warn-dim: #fbf3db; --warn-line: #f1e2b4;
-  --danger: #c4413a; --danger-dim: #fdebec; --danger-line: #f6cdcc;
-  --glow: rgba(42, 122, 85, 0.08); --shadow: rgba(15, 15, 15, 0.10); --chart-on: #2a9d6c; --chart-late: #c97a1a;
+  --bg: #f6f8f7; --panel: #ffffff; --panel2: #e7f2ec; --line: #d6e0da; --line-strong: #74867d; --ink: #14201a; --muted: #4b5b53; --faint: #5a6a62;
+  --accent: #2a7a55; --accent-hover: #236848; --accent-ink: #ffffff; --accent-dim: #e7f2ec;
+  --btn: #2a7a55; --btn-hover: #236848; --btn-ink: #ffffff; --soft: #e7f2ec; --soft-hover: #dbeae2;
+  --band: #1d5a3f; --band-ink: #ffffff; --band-muted: #cfe8da;
+  --tint-yellow: #f3f0e2; --tint-blue: #e6eff3; --tint-green: #e7f2ec; --tint-purple: #edeef3; --tint-pink: #f3ebee; --tint-orange: #f4ece3; --tint-gray: #eef1ef;
+  --warn: #b45309; --warn-dim: #fbf0e1; --warn-line: #efd6b2;
+  --danger: #b42318; --danger-dim: #fbe9e7; --danger-line: #f2c6c0;
+  --glow: rgba(42, 122, 85, 0.08); --shadow: rgba(20, 32, 26, 0.10); --chart-on: #2a7a55; --chart-late: #b45309;
   color-scheme: light;
 }
+::selection { background: var(--panel2); color: var(--ink); }
+:root[data-theme="dark"] ::selection { background: #2a7a55; color: #fff; }
+html { accent-color: var(--accent); caret-color: var(--accent); }
 body { background: var(--bg); color: var(--ink); transition: background-color .2s ease, color .2s ease; }
 
 /* Settings button and panel (theme.js) */
