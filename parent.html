@@ -97,7 +97,7 @@
       <h2>See their week at a glance</h2>
       <p class="sub">Homework done on time, focus time, alerts if protection is turned off, and requests for a break, on your phone.</p>
       <button class="primary" id="google">Sign in with Google</button>
-      <p class="muted small" style="margin:14px 0 0">Use your own Google account, not your student's. Only summaries are shared: never what their homework says, websites or apps.</p>
+      <p class="muted small" style="margin:14px 0 0">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Use your own Google account, not your student's. Only summaries are shared: never what their homework says, websites or apps.</p>
     </div>
   </section>
 
@@ -153,7 +153,7 @@
   <footer>Parents see summaries, never a student's own homework notes, websites or apps. <a href="privacy.html#parents">Privacy</a> · <a href="terms.html">Terms</a></footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>
 (() => {
   const SITE = "https://class-guard.github.io/classguard-releases/";
@@ -184,6 +184,24 @@
     const r = el("div", "cg-row"); const t = el("div", "grow"); t.append(document.createTextNode(me.email || "Signed in")); const sm = el("small", null, "Signed in with Google"); t.append(sm);
     const out = el("button", null, "Sign out"); out.onclick = async () => { await sb.auth.signOut(); location.reload(); };
     r.append(t, out); sec.append(r);
+    // Delete this parent account and everything it stores (functions/delete-account). Students keep their own data.
+    const d = el("div", "cg-row"); const dt = el("div", "grow"); dt.append(document.createTextNode("Delete account"));
+    dt.append(el("small", null, "Removes your parent account, your links to children, the homework you set and your answers. Can't be undone."));
+    const del = el("button", "danger", "Delete…");
+    del.onclick = async () => {
+      if (prompt("This deletes your ClassGuard parent account and everything it stores. It can't be undone.\n\nType DELETE to confirm.") !== "DELETE") return;
+      del.disabled = true; del.textContent = "Deleting…";
+      try {
+        const { data } = await sb.auth.getSession();
+        const r = await fetch("https://lygaythvmuqscdfpjnfk.supabase.co/functions/v1/delete-account", { method: "POST",
+          headers: { Authorization: "Bearer " + data.session.access_token, apikey: "sb_publishable_lb8X5WE6tg63BF6RMEL_Gw_JoV-UsNj", "Content-Type": "application/json" },
+          body: JSON.stringify({ confirm: "DELETE" }) });
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(out.error || "Something went wrong.");
+        await sb.auth.signOut().catch(() => {}); alert("Your parent account has been deleted."); location.reload();
+      } catch (e) { alert("Account not deleted: " + e.message); del.disabled = false; del.textContent = "Delete…"; }
+    };
+    d.append(dt, del); sec.append(d);
   });
   cgSettings.addSection("Your children", (sec, close) => {
     if (!me || !links.length) { const p = el("p", "muted small", "No children linked yet."); p.style.margin = "0 0 8px"; sec.append(p); }
