@@ -257,10 +257,21 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
   @media (max-width: 900px) { .band .wrap { grid-template-columns: 1fr; gap: 48px; } }
 
   /* Pricing: a comparison, not floating cards. */
-  .sale { display: inline-block; margin-bottom: 20px; padding: 8px 14px; border-radius: var(--r-control); background: var(--panel2); font-weight: 500; }
+  .sale { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 20px; padding: 12px 12px 12px 18px;
+          border-radius: var(--r-panel); background: var(--panel2); font-weight: 500; font-size: 17px; }
+  .sale .btn { flex: none; }
   .compare { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-frame); overflow: hidden; }
   .compare th, .compare td { text-align: left; padding: 16px 24px; border-top: 1px solid var(--line); vertical-align: top; }
-  .compare thead th { border-top: 0; padding-top: 28px; padding-bottom: 24px; vertical-align: bottom; }
+  .compare thead th { border-top: 0; padding-top: 28px; padding-bottom: 24px; vertical-align: top; }
+  /* Plan columns line up row by row (name, price, period, button), whatever the notes under the buttons say. */
+  .compare thead th:first-child { vertical-align: bottom; }
+  .compare thead .plan-name { min-height: 1.3em; }
+  .compare thead .price { min-height: 40px; display: flex; align-items: baseline; flex-wrap: wrap; }
+  .compare thead .per { min-height: 3em; }
+  .plan-btn { width: 100%; max-width: 240px; }
+  .compare .btn.primary.plan-btn { min-height: 52px; font-size: 17px; }
+  .compare .btn.plan-btn:not(.primary) { min-height: 52px; font-size: 17px; }
+  .pay-monthly { display: block; margin-top: 8px; font-size: 14px; text-align: left; }
   .compare thead th:first-child { width: 44%; }
   .plan-name { display: block; font: 500 22px/1.2 var(--display); }
   .price { display: block; margin-top: 8px; font: 500 36px/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -276,7 +287,9 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
     .compare { table-layout: fixed; }
     .compare th, .compare td { padding: 12px 8px; } .compare th:first-child { padding-left: 14px; }
     .compare thead th:first-child { width: 40%; } .compare thead th:first-child .plan-name { font-size: 15px !important; }
-    .price { font-size: 26px; } .price s { display: block; margin: 2px 0 0; font-size: 15px; }
+    .price { font-size: 26px; } .price s { display: block; width: 100%; margin: 2px 0 0; font-size: 15px; }
+    .compare thead .price { min-height: 54px; } .compare thead .per { min-height: 4.5em; }
+    .compare .btn.plan-btn, .compare .btn.primary.plan-btn { min-height: 48px; font-size: 15px; }
     .compare .btn { width: 100%; padding: 0 6px; min-height: 44px; font-size: 14px; }
     .compare tbody th { font-size: 14px; }
   }
@@ -360,7 +373,18 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
   .acct-body .err { margin: 0; color: var(--danger); font-size: 14px; }
   .linkbtn { justify-self: start; border: 0; background: none; padding: 6px 0; color: var(--muted); font: 500 15px var(--text); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .linkbtn:hover { color: var(--ink); }
-  .g-mark { width: 18px; height: 18px; background: #fff; border-radius: 50%; padding: 2px; }
+  /* Google's own sign-in button style: white with a grey outline and the coloured G (dark: near-black). */
+  .btn.gsi { background: #fff; color: #1f1f1f; border: 1px solid #747775; font-weight: 500; }
+  .btn.gsi:hover { background: #f8faff; color: #1f1f1f; border-color: #747775; }
+  :root[data-theme="dark"] .btn.gsi { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+  :root[data-theme="dark"] .btn.gsi:hover { background: #1f1f21; color: #e3e3e3; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn.gsi { background: #131314; color: #e3e3e3; border-color: #8e918f; } }
+  .g-mark { width: 20px; height: 20px; }
+  /* Buy Pro: dark ink normally, Christmas red in December; the sale discount shows beside it while one runs. */
+  .btn.buy { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn.buy:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); filter: brightness(1.15); }
+  .festive .btn.buy, .festive .btn.buy:hover { background: var(--xmas); border-color: var(--xmas); color: #fff; }
+  .buy-off { margin-left: 2px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .18); font-size: 14px; }
   .compare .trial-note { display: block; margin-top: 10px; font: 400 13px/1.4 var(--text); color: var(--muted); }
   @media (prefers-reduced-motion: no-preference) {
     dialog.acct[open] { animation: acct-in 260ms var(--ease-out); }
@@ -554,7 +578,7 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
           <a class="btn primary" id="primary" href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">
             <svg id="primary-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"></svg><span id="primary-text">Download for Windows</span>
           </a>
-          <a class="btn" href="#parents">See the parent view</a>
+          <button type="button" class="btn buy" data-buy="yearly">Buy Pro<span class="buy-off" hidden></span></button>
         </div>
         <p class="also rise" style="--delay:140ms;--y:6px"><a id="secondary" href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuard-Installer.dmg"><svg id="secondary-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"></svg><span id="secondary-text">Download for Mac</span></a></p>
         <p class="meta num" id="meta">Windows 10 or 11 · macOS 14 or later</p>
@@ -734,14 +758,14 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
         <h2 id="pricing-title">Free to use, with Pro for families who want more</h2>
         <p class="lead">Every new account can start 14 days of Pro free. No card needed, and it doesn't turn into a subscription by itself.</p>
       </div>
-      <p class="sale" id="sale" hidden><strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</p>
+      <div class="sale" id="sale" hidden><span><strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</span><button type="button" class="btn primary small" data-buy="yearly">Buy now</button></div>
       <table class="compare reveal">
         <caption class="eg" style="text-align:left;caption-side:bottom;padding-top:12px">Prices in Australian dollars.</caption>
         <thead>
           <tr>
             <th scope="col"><span class="plan-name" style="font-size:18px">What's included</span></th>
-            <th scope="col"><span class="plan-name">Free</span><span class="price">$0</span><span class="per">forever</span><a class="btn" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a></th>
-            <th scope="col"><span class="plan-name">Pro</span><span class="price"><span id="pro-yearly">$39</span><s id="pro-was" hidden>$39</s></span><span class="per">a year, or <span id="pro-monthly" class="num">$4.99</span> a month</span><button type="button" class="btn primary" data-buy="yearly">Get Pro</button><span class="trial-note">Or try it free for 14 days in the app.</span></th>
+            <th scope="col"><span class="plan-name">Free</span><span class="price">$0</span><span class="per">forever</span><a class="btn plan-btn" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a><span class="trial-note">No account or card needed.</span></th>
+            <th scope="col"><span class="plan-name">Pro</span><span class="price"><span id="pro-yearly">$39</span><s id="pro-was" hidden>$39</s></span><span class="per">a year, or <span id="pro-monthly" class="num">$4.99</span> a month</span><button type="button" class="btn primary plan-btn" data-buy="yearly">Buy now</button><button type="button" class="linkbtn pay-monthly" data-buy="monthly">or pay monthly</button><span class="trial-note">Or try it free for 14 days in the app.</span></th>
           </tr>
         </thead>
         <tbody>
@@ -822,7 +846,7 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
   <div class="acct-body" id="acct-signed-out">
     <p class="muted">Sign in with the Google account you use in ClassGuard to get Pro or manage your subscription.</p>
     <p class="sent" id="acct-intent" hidden></p>
-    <button type="button" class="btn primary" id="acct-google"><svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.4a4.6 4.6 0 0 1-2 3.03v2.5h3.23c1.9-1.75 2.97-4.32 2.97-7.34Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.23-2.5c-.9.6-2.04.95-3.39.95-2.6 0-4.8-1.76-5.6-4.12H3.07v2.58A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96L6.4 13.9Z"/><path fill="#EA4335" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.52L6.4 10.1C7.2 7.74 9.4 5.98 12 5.98Z"/></svg>Sign in with Google</button>
+    <button type="button" class="btn gsi" id="acct-google"><svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.4a4.6 4.6 0 0 1-2 3.03v2.5h3.23c1.9-1.75 2.97-4.32 2.97-7.34Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.23-2.5c-.9.6-2.04.95-3.39.95-2.6 0-4.8-1.76-5.6-4.12H3.07v2.58A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96L6.4 13.9Z"/><path fill="#EA4335" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.52L6.4 10.1C7.2 7.74 9.4 5.98 12 5.98Z"/></svg>Sign in with Google</button>
     <p class="fine">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Parents: the <a href="parent.html">parent page</a> is where you see your child's week.</p>
     <p class="err" id="acct-err-out" role="alert" hidden></p>
   </div>
@@ -897,7 +921,8 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
       // At the end: back to normal straight away, then look again in case the next sale (say, after Christmas) has started.
       if (left < 2147483000) { setTimeout(() => applyPricing(p), left + 1000); setTimeout(loadPricing, left + 75000); }
       const tag = document.getElementById("xmas-tag-text"); if (tag) tag.textContent = `${name}: ${p.sale_percent}% off Pro`;
-    } else { window.cgSale = null; const tag = document.getElementById("xmas-tag-text"); if (tag) tag.textContent = "Merry Christmas from ClassGuard"; }
+      document.querySelectorAll(".buy-off").forEach((e) => { e.textContent = `${p.sale_percent}% off`; e.hidden = false; });
+    } else { document.querySelectorAll(".buy-off").forEach((e) => { e.hidden = true; }); window.cgSale = null; const tag = document.getElementById("xmas-tag-text"); if (tag) tag.textContent = "Merry Christmas from ClassGuard"; }
     if (window.cgTicker) window.cgTicker();
   };
   function loadPricing() {
@@ -1134,7 +1159,7 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
       if (!host || still.matches) return;
       const cv = document.createElement("canvas"); cv.className = "snow"; cv.setAttribute("aria-hidden", "true"); host.prepend(cv);
       const ctx = cv.getContext("2d"); let W = 0, H = 0, flakes = [], on = false, raf = 0;
-      const size = () => { const r = devicePixelRatio || 1; W = host.clientWidth; H = host.clientHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
+      const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5); W = host.clientWidth; H = host.clientHeight; cv.width = W * r; cv.height = H * r; ctx.setTransform(r, 0, 0, r, 0, 0);
         flakes = Array.from({ length: Math.round(W * H / 12000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 0.8 + Math.random() * 2.4, v: 0.25 + Math.random() * 0.6, p: Math.random() * 6.28 })); };
       const frame = () => { ctx.clearRect(0, 0, W, H); ctx.fillStyle = colour();
         for (const f of flakes) { f.y += f.v; f.p += 0.01; f.x += Math.sin(f.p) * 0.3; if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
