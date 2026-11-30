@@ -70,7 +70,7 @@
   .nav-links { display: flex; gap: 24px; margin-right: auto; }
   .nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; padding: 8px 0; }
   .nav-links a:hover { color: var(--ink); }
-  .nav .cg-gear.inline { width: 40px; height: 40px; border-radius: var(--r-control); border-color: transparent; background: transparent; }
+  .nav .cg-gear.inline { width: 40px; height: 40px; padding: 0; border-radius: var(--r-control); border-color: transparent; background: transparent; }
   .nav .cg-gear.inline:hover { background: var(--panel2); }
   @media (max-width: 760px) { .nav .wrap { height: 56px; gap: 12px; } .nav-links { display: none; } .brand { margin-right: auto; } }
 
@@ -206,6 +206,12 @@
   .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--panel2); margin-bottom: 32px; }
   .tabs button { font: 500 15px var(--text); min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
   .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px var(--shadow); }
+  /* With JavaScript, the white pill is one element that slides to the chosen tab. */
+  .tabs { position: relative; }
+  .tabs button { position: relative; z-index: 1; }
+  .tabs.has-ind button[aria-selected="true"] { background: transparent; box-shadow: none; }
+  .tab-ind { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 8px; background: var(--panel); box-shadow: 0 1px 2px var(--shadow); }
+  @media (prefers-reduced-motion: no-preference) { .tab-ind.ready { transition: transform 420ms var(--ease-out), width 420ms var(--ease-out); } }
   ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; border-top: 2px solid var(--ink); }
   ol.steps li { counter-increment: step; padding-top: 20px; }
   ol.steps li::before { content: counter(step); display: block; font: 500 15px/1 var(--display); color: var(--accent); margin-bottom: 16px; font-variant-numeric: tabular-nums; }
@@ -303,6 +309,22 @@
   @media (max-width: 480px) { .brand span { display: none; } .nav .tools { gap: 2px; } .nav .btn.small { padding: 0 12px; } }
   @media (max-width: 400px) { .nav .btn.primary.small { display: none; } }
 
+  /* The moving banner under the nav. Pauses on hover; still (and simply cut off) with reduced motion. */
+  .ticker { background: var(--btn); color: var(--btn-ink); overflow: hidden; user-select: none; }
+  .ticker-track { display: flex; width: max-content; }
+  .ticker-list { display: flex; flex: none; list-style: none; margin: 0; padding: 0; }
+  .ticker li { display: flex; align-items: center; white-space: nowrap; padding: 11px 0; font: 500 13px/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ticker li::after { content: ""; width: 5px; height: 5px; margin: 0 26px; border-radius: 50%; background: currentColor; opacity: .55; }
+  .ticker li.hot { font-weight: 500; }
+  .ticker li.hot::before { content: ""; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: currentColor; }
+  .ticker-list + .ticker-list { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .ticker-list + .ticker-list { display: flex; }
+    .js .ticker-track { animation: ticker var(--ticker-s, 45s) linear infinite; }
+    .ticker:hover .ticker-track { animation-play-state: paused; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+  }
+
   /* Support: Discord, the address, and a form that opens the visitor's email app. */
   .support { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
   .support .lead { margin-top: 16px; }
@@ -360,8 +382,6 @@
     @keyframes toast { 0% { opacity: 0; transform: translateY(-130%); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-130%); } }
     .ph-card.flash { animation: flash 1400ms ease 3600ms both; }
     @keyframes flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 3px var(--accent); } }
-    .swapped ol.steps li { animation: rise 450ms var(--ease-out) both; }
-    .swapped ol.steps li:nth-child(2) { animation-delay: 70ms; } .swapped ol.steps li:nth-child(3) { animation-delay: 140ms; }
     .tabs button { transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
     .hero .window.rise { --d: 800ms; }
     :root { interpolate-size: allow-keywords; }
@@ -408,6 +428,14 @@
     </div>
   </div>
 </nav>
+<div class="ticker" role="region" aria-label="ClassGuard at a glance">
+  <div class="ticker-track">
+    <ul class="ticker-list" id="ticker-list">
+      <li>Free for Mac and Windows</li><li>Locks games during class</li><li>Homework before games</li><li>Follows your school timetable</li>
+      <li>Focus sessions with a PIN</li><li>Parents see the week on their phone</li><li>14 days of Pro free, no card needed</li>
+    </ul>
+  </div>
+</div>
 
 <main id="main">
   <header class="hero">
@@ -716,6 +744,7 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
         document.getElementById("sale-name").textContent = p.sale_name || "Sale";
         document.getElementById("sale-pct").textContent = p.sale_percent;
         document.getElementById("sale").hidden = false;
+        if (window.cgTickerAdd) window.cgTickerAdd(`${p.sale_name || "Sale"}: ${p.sale_percent}% off your first year of Pro`, true);
       }
     }).catch(() => {});
 
@@ -746,18 +775,40 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   // Setup tabs, starting on this computer's system.
   const tabs = { win: document.getElementById("tab-win"), mac: document.getElementById("tab-mac") };
   const panels = { win: document.getElementById("steps-win"), mac: document.getElementById("steps-mac") };
-  const show = (which) => {
-    for (const k of ["win", "mac"]) {
-      tabs[k].setAttribute("aria-selected", String(k === which));
-      tabs[k].tabIndex = k === which ? 0 : -1;
-      panels[k].hidden = k !== which;
-    }
+  // Switching: the pill slides across, the old steps slip out, and the new ones come in from the side the tab is on,
+  // one after another, sharpening from a blur. Reduced motion just swaps them.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const ease = "cubic-bezier(0.23, 1, 0.32, 1)";
+  const ind = document.createElement("span"); ind.className = "tab-ind"; ind.setAttribute("aria-hidden", "true");
+  tabs.win.parentElement.prepend(ind); tabs.win.parentElement.classList.add("has-ind");
+  let current = null, turn = 0;
+  const place = () => { const b = tabs[current]; if (!b) return; ind.style.width = b.offsetWidth + "px"; ind.style.transform = `translateX(${b.offsetLeft}px)`; };
+  const enter = (panel, dir) => {
+    if (calm.matches || !panel.animate) return;
+    panel.querySelectorAll("li").forEach((li, i) => {
+      for (const el of [li, ...li.children]) el.getAnimations().forEach((a) => a.cancel());
+      li.animate([{ opacity: 0, transform: `translateX(${dir * 36}px)`, filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }],
+        { duration: 650, delay: i * 90, easing: ease, fill: "backwards" });
+      const p = li.querySelector("p");
+      if (p) p.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 550, delay: i * 90 + 140, easing: ease, fill: "backwards" });
+    });
   };
-  tabs.win.addEventListener("click", () => show("win"));
-  tabs.mac.addEventListener("click", () => show("mac"));
+  const show = (which, animate) => {
+    const prev = current; current = which; const t = ++turn, dir = which === "mac" ? 1 : -1;
+    for (const k of ["win", "mac"]) { tabs[k].setAttribute("aria-selected", String(k === which)); tabs[k].tabIndex = k === which ? 0 : -1; }
+    place();
+    const swap = () => { if (t !== turn) return; for (const k of ["win", "mac"]) panels[k].hidden = k !== which; if (animate) enter(panels[which], dir); };
+    if (animate && prev && prev !== which && !calm.matches && !panels[prev].hidden && panels[prev].animate)
+      panels[prev].animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${-dir * 20}px)` }], { duration: 160, easing: "ease-in" }).onfinish = swap;
+    else swap();
+  };
+  tabs.win.addEventListener("click", () => show("win", true));
+  tabs.mac.addEventListener("click", () => show("mac", true));
   for (const k of ["win", "mac"]) tabs[k].addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const next = k === "win" ? "mac" : "win"; show(next); tabs[next].focus(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") { const next = k === "win" ? "mac" : "win"; show(next, true); tabs[next].focus(); }
   });
+  addEventListener("resize", place); if (document.fonts) document.fonts.ready.then(place);
+  requestAnimationFrame(() => requestAnimationFrame(() => ind.classList.add("ready")));
   show(os);
 
   // Version, size and date from the latest release (falls back quietly if GitHub can't be reached).
@@ -886,8 +937,14 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   watch(phone, () => { if (still.matches) return;
     setTimeout(() => { document.getElementById("ph-toast").classList.add("show"); document.getElementById("ph-request").classList.add("flash"); }, 500); });
 
-  // Setup tabs: steps rise in when switching.
-  document.querySelectorAll(".setup .tabs button").forEach((b) => b.addEventListener("click", () => document.querySelector(".setup").classList.add("swapped")));
+  // The moving banner: a second copy (for a seamless loop), and room for the current sale at the front.
+  const tlist = document.getElementById("ticker-list");
+  if (tlist) {
+    const copy = tlist.cloneNode(true); copy.removeAttribute("id"); copy.setAttribute("aria-hidden", "true"); tlist.after(copy);
+    const speed = () => tlist.parentElement.style.setProperty("--ticker-s", Math.max(25, tlist.offsetWidth / 45) + "s");   // ~45px a second
+    window.cgTickerAdd = (text, hot) => { for (const l of [tlist, copy]) { const li = document.createElement("li"); li.textContent = text; if (hot) li.className = "hot"; l.prepend(li); } speed(); };
+    speed(); if (document.fonts) document.fonts.ready.then(speed);
+  }
 
   // The nav gets a soft shadow once the page scrolls.
   const nav = document.getElementById("nav");
