@@ -3,439 +3,554 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ClassGuard — study first, games later</title>
-<meta name="description" content="ClassGuard locks games, apps and websites during class, unfinished homework and focus sessions. Free for Windows and Mac, with ClassGuard Pro for syncing and the homework lock.">
-<meta property="og:title" content="ClassGuard — study first, games later">
-<meta property="og:description" content="Locks distractions during class, unfinished homework and focus sessions. Free for Windows and Mac.">
-<meta property="og:image" content="logo.png">
+<title>ClassGuard: locks games during class and until homework's done</title>
+<meta name="description" content="ClassGuard locks the games, apps and websites you choose during class, while homework is unfinished, and in focus sessions. Free for Mac and Windows. Parents can see a weekly summary.">
+<meta property="og:title" content="ClassGuard: locks games during class and until homework's done">
+<meta property="og:description" content="Free for Mac and Windows. Follows your school timetable; parents can see a weekly summary.">
+<meta property="og:image" content="https://classguard.app/logo.png">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
-
 <style>
-  :root { --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  /* "The Timetable": ClassGuard's site is built from its own artifact, the school day: ruled rows, period blocks, and a lock
+     that fills a block green. One accent, one band, one button system. Motion: one authored "lock" moment; nothing else moves
+     on scroll. Tokens come from theme.css. */
+  :root {
+    --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --text: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1); --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --r-control: 8px; --r-panel: 12px; --r-frame: 20px;
+    --gutter: 80px;
+  }
+  @media (max-width: 1024px) { :root { --gutter: 48px; } }
+  @media (max-width: 640px) { :root { --gutter: 20px; } }
   * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 72px; }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
-  a { color: inherit; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 80px; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  :root[data-theme="dark"] body { letter-spacing: 0.01em; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent-hover); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; transition: none !important; }
   [hidden] { display: none !important; }
-  .skip { position: absolute; left: 12px; top: -60px; z-index: 30; background: var(--btn); color: var(--btn-ink); padding: 10px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+  img { max-width: 100%; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; font-optical-sizing: auto; margin: 0; text-wrap: balance; }
+  h1 { font-size: clamp(2.375rem, 1.6rem + 3.4vw, 4.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+  h2 { font-size: clamp(1.875rem, 1.4rem + 2vw, 3rem); line-height: 1.1; letter-spacing: -0.02em; }
+  h3 { font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem); line-height: 1.2; letter-spacing: -0.01em; }
+  p { margin: 0; text-wrap: pretty; }
+  .lead { font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem); line-height: 1.45; color: var(--muted); max-width: 34rem; }
+  .muted { color: var(--muted); }
+  .num { font-variant-numeric: tabular-nums; }
+  .eg { font-size: 13px; font-weight: 500; color: var(--muted); }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 30; background: var(--btn); color: var(--btn-ink); padding: 10px 14px; border-radius: var(--r-control); font-weight: 500; text-decoration: none; }
   .skip:focus { top: 10px; }
 
-  /* Top bar */
-  .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
-         border-bottom: 1px solid transparent; transition: border-color .2s; }
-  .nav.scrolled { border-bottom-color: var(--line); }
-  .nav .wrap { display: flex; align-items: center; gap: 8px; height: 60px; }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 1.02rem; text-decoration: none; margin-right: 18px; letter-spacing: -.01em; }
-  .brand img { width: 26px; height: 26px; border-radius: 7px; }
-  .nav-links { display: flex; gap: 2px; flex: 1; }
-  .nav-links a { text-decoration: none; color: var(--muted); font-size: .93rem; font-weight: 500; padding: 6px 10px; border-radius: 6px; }
-  .nav-links a:hover { background: var(--soft); color: var(--ink); }
-  .nav .cg-gear.inline { width: 34px; height: 34px; border-radius: 8px; border-color: transparent; background: transparent; }
-  .nav .cg-gear.inline:hover { background: var(--soft); }
-  .nav .cg-gear svg { width: 18px; height: 18px; }
+  /* Buttons: one system. Filled = the one main action in view; outline = everything else. */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 10px;
+         font: 500 16px/1 var(--text); text-decoration: none; cursor: pointer; border: 1px solid var(--line-strong); background: transparent; color: var(--ink);
+         transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out); }
+  .btn:hover { color: var(--ink); background: var(--panel); border-color: var(--ink); }
+  .btn.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  .btn.primary:hover { background: var(--btn-hover); border-color: var(--btn-hover); color: var(--btn-ink); }
+  .btn:active { transform: scale(0.97); }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.small { min-height: 40px; padding: 0 14px; font-size: 15px; }
 
-  /* Buttons */
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 11px 18px; border-radius: 8px; font: 600 .98rem/1.2 var(--sans);
-         text-decoration: none; border: 0; cursor: pointer; background: var(--soft); color: var(--ink); transition: background .12s ease; }
-  .btn:hover { background: var(--soft-hover); }
-  .btn:focus-visible, .nav-links a:focus-visible, .tabs button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .btn.primary { background: var(--btn); color: var(--btn-ink); }
-  .btn.primary:hover { background: var(--btn-hover); }
-  .btn.small { padding: 7px 13px; font-size: .88rem; border-radius: 7px; }
-  .btn svg { width: 17px; height: 17px; flex: none; }
+  /* Nav: fixed, opaque, one hairline. */
+  .nav { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font: 500 18px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  .nav-links { display: flex; gap: 24px; margin-right: auto; }
+  .nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; padding: 8px 0; }
+  .nav-links a:hover { color: var(--ink); }
+  .nav .cg-gear.inline { width: 40px; height: 40px; border-radius: var(--r-control); border-color: transparent; background: transparent; }
+  .nav .cg-gear.inline:hover { background: var(--panel2); }
+  @media (max-width: 760px) { .nav .wrap { height: 56px; gap: 12px; } .nav-links { display: none; } .brand { margin-right: auto; } }
 
-  /* Hero */
-  .hero { text-align: center; padding: 84px 0 0; }
-  .hero .logo { width: 72px; height: 72px; border-radius: 18px; display: block; margin: 0 auto 26px; }
-  h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em; margin: 0 0 20px; font-weight: 800; }
-  h1 .mark { background: linear-gradient(transparent 62%, var(--tint-yellow) 62%); padding: 0 .06em; }
-  .lede { color: var(--muted); font-size: clamp(1.08rem, 2.2vw, 1.3rem); line-height: 1.5; max-width: 36rem; margin: 0 auto 30px; }
-  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-  .meta { font-size: .82rem; color: var(--faint); margin-top: 16px; min-height: 1.3em; }
-  .note-os { color: var(--muted); font-size: .95rem; margin: -10px 0 22px; }
+  /* Hero: what it does and for whom, beside the thing itself. */
+  .hero { padding: 72px 0 96px; }
+  .hero .wrap { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; align-items: center; }
+  .hero h1 { max-width: 12ch; }
+  .hero .lead { margin-top: 24px; }
+  .fact { margin-top: 20px; font-weight: 500; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .also { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .also a { display: inline-flex; align-items: center; gap: 6px; }
+  .also svg { width: 14px; height: 14px; }
+  .meta { margin-top: 6px; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+  .note-os { margin-top: 16px; color: var(--muted); font-size: 15px; }
+  @media (max-width: 960px) { .hero .wrap { grid-template-columns: 1fr; gap: 48px; } .hero h1 { max-width: 14ch; } }
+  @media (max-width: 640px) { .hero { padding: 40px 0 72px; } .actions .btn { flex: 1 1 100%; } }
 
-  /* Sections */
-  section { padding: 104px 0 0; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 7px; font-size: .86rem; font-weight: 600; color: var(--muted); margin: 0 0 12px; }
-  h2 { font-size: clamp(1.9rem, 4.4vw, 2.9rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; margin: 0 0 14px; }
-  .sub { color: var(--muted); font-size: 1.1rem; max-width: 38rem; margin: 0 0 40px; }
-  .center { text-align: center; } .center .sub { margin-left: auto; margin-right: auto; }
+  /* Hero entrance (once): h1, then lead, then buttons. The mock is there from the first paint. */
+  @media (prefers-reduced-motion: no-preference) {
+    .rise { animation: rise var(--d, 500ms) var(--ease-out) both; animation-delay: var(--delay, 0ms); }
+    @keyframes rise { from { opacity: 0; transform: translateY(var(--y, 8px)); } to { opacity: 1; transform: none; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise { animation: fade 200ms ease both; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  }
 
-  /* Feature cards: soft tints with a big emoji, like page icons */
-  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
-  .tile { border-radius: 14px; padding: 26px 26px 28px; background: var(--tint-gray); grid-column: span 2; }
-  .tile.wide { grid-column: span 3; }
-  .tile .icon { font-size: 2rem; line-height: 1; margin-bottom: 16px; display: block; }
-  .tile h3 { margin: 0 0 8px; font-size: 1.18rem; letter-spacing: -.01em; }
-  .tile p { margin: 0; color: var(--muted); font-size: .98rem; }
-  .t-yellow { background: var(--tint-yellow); } .t-blue { background: var(--tint-blue); } .t-green { background: var(--tint-green); }
-  .t-purple { background: var(--tint-purple); } .t-pink { background: var(--tint-pink); } .t-orange { background: var(--tint-orange); }
+  /* The app window mock. */
+  .window { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-frame); overflow: hidden;
+            box-shadow: 0 1px 2px rgba(20,32,26,.06), 0 12px 32px var(--shadow); }
+  :root[data-theme="dark"] .window { box-shadow: none; }
+  .titlebar { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--bg); }
+  .titlebar i { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
+  .titlebar i:nth-child(1) { background: #ff5f57; } .titlebar i:nth-child(2) { background: #febc2e; } .titlebar i:nth-child(3) { background: #28c840; }
+  .titlebar span { margin-left: auto; }
+  .win-body { display: grid; grid-template-columns: 1.15fr 1fr; }
+  .day { padding: 20px 20px 22px; border-right: 1px solid var(--line); }
+  .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .day-head b { font: 500 18px/1.2 var(--display); }
+  .period { display: grid; grid-template-columns: 52px 1fr; gap: 12px; align-items: center; min-height: 46px; border-top: 1px solid var(--line); font-size: 15px; }
+  .period time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .period .slot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--r-control); overflow: hidden; }
+  .period.break .slot { color: var(--muted); font-size: 14px; }
+  .period.now .slot { color: var(--ink); background: var(--panel2); }
+  .slot .fill { position: absolute; inset: 0; background: var(--btn); border-radius: inherit; }
+  .slot .label { position: relative; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
+  .period.now .label { color: var(--btn-ink); font-weight: 500; }
+  .lock { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+  .lock svg { width: 16px; height: 16px; }
+  .side { padding: 20px; display: flex; flex-direction: column; gap: 16px; background: var(--bg); }
+  .side h4 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .task { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .task:first-of-type { border-top: 0; }
+  .box { width: 18px; height: 18px; margin-top: 3px; border: 1.5px solid var(--line-strong); border-radius: 5px; flex: none; display: grid; place-items: center; }
+  .box.done { background: var(--btn); border-color: var(--btn); }
+  .box.done svg { width: 12px; height: 12px; color: var(--btn-ink); }
+  .task small { display: block; color: var(--muted); font-size: 13px; }
+  .task.done span:first-child { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); }
+  .chip.locked { border-color: transparent; background: var(--panel2); color: var(--ink); }
+  .chip svg { width: 13px; height: 13px; color: var(--accent); }
+  .status { display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: var(--r-panel); background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+  .status svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
+  .status b { display: block; font-weight: 500; }
+  @media (max-width: 560px) { .win-body { grid-template-columns: 1fr; } .day { border-right: 0; border-bottom: 1px solid var(--line); } }
 
-  /* App preview window */
-  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
-  .reveal.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
-  .app { max-width: 920px; margin: 64px auto 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--panel);
-         box-shadow: 0 1px 2px var(--shadow), 0 24px 64px var(--shadow); text-align: left; }
-  .app-bar { display: flex; gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--panel2); }
-  .app-bar span { width: 11px; height: 11px; border-radius: 50%; background: var(--line); }
-  .app-bar span:nth-child(1) { background: #ff5f57; } .app-bar span:nth-child(2) { background: #febc2e; } .app-bar span:nth-child(3) { background: #28c840; }
-  .app-body { display: grid; grid-template-columns: 200px 1fr; min-height: 340px; }
-  .app-side { background: var(--panel2); border-right: 1px solid var(--line); padding: 16px 10px; display: flex; flex-direction: column; gap: 2px; }
-  .app-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: .92rem; margin: 0 8px 14px; }
-  .app-brand img { width: 22px; height: 22px; border-radius: 6px; }
-  .app-nav { font-size: .84rem; font-weight: 500; padding: 6px 10px; border-radius: 6px; color: var(--muted); }
-  .app-nav.on { background: var(--soft-hover); color: var(--ink); font-weight: 600; }
-  .app-main { padding: 26px 30px; }
-  .app-h { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-  .app-sub { color: var(--muted); font-size: .84rem; margin-bottom: 16px; }
-  .app-hero { display: flex; align-items: center; gap: 22px; padding: 18px; border-radius: 12px; background: var(--tint-green); }
-  .app-ring { width: 92px; height: 92px; flex: none; }
-  .app-ring .track { stroke: color-mix(in srgb, var(--accent) 22%, transparent); } .app-ring .arc { stroke: var(--accent); stroke-dasharray: 251; stroke-dashoffset: 251; transition: stroke-dashoffset 1.4s ease .3s; }
-  .reveal.in .app-ring .arc { stroke-dashoffset: 40; }
-  .app-pill { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 700; color: var(--accent); background: var(--panel); padding: 3px 9px; border-radius: 99px; }
-  .app-title { font-size: 1.3rem; font-weight: 700; margin: 6px 0 2px; }
-  .app-detail { color: var(--muted); font-size: .84rem; }
-  .app-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
-  .app-tile { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
-  .app-tile small { color: var(--muted); font-size: .74rem; display: block; }
-  .app-tile b { display: block; font-size: .96rem; margin-top: 4px; }
-  .app-tile span { color: var(--muted); font-size: .74rem; }
+  /* The one authored moment: the current period fills green and locks. Plays once; replays on tap or hover of the window. */
+  .lock-seq .fill { clip-path: inset(0 0 0 0); }
+  .lock-seq .lockmark, .lock-seq .after { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lock-seq.play .fill { animation: fillin 600ms var(--ease-in-out) 700ms both; }
+    .lock-seq.play .lockmark { animation: land 200ms var(--ease-out) 1180ms both; }
+    .lock-seq.play .after { animation: appear 240ms ease 1220ms both; }
+    .lock-seq.play .nowlabel { animation: inkswap 240ms ease 1000ms both; }
+    @keyframes fillin { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes land { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes inkswap { from { color: var(--ink); } to { color: var(--btn-ink); } }
+  }
 
-  /* Example week */
-  .eg { font-size: .7rem; font-weight: 600; letter-spacing: .04em; padding: 2px 8px; border-radius: 4px; background: var(--soft); color: var(--muted); }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
-  .stat { background: var(--panel2); border-radius: 14px; padding: 22px 24px; }
-  .stat .v { font-size: 2.4rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
-  .stat .v small { font-size: 1.05rem; color: var(--muted); font-weight: 600; }
-  .stat .k { color: var(--muted); font-size: .95rem; margin-top: 6px; }
-  .two { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
-  .chart-card { background: var(--panel2); border-radius: 14px; padding: 22px 24px; position: relative; }
-  .chart-card h3 { margin: 0 0 2px; font-size: 1.05rem; }
-  .chart-card p.cap { margin: 0 0 14px; color: var(--muted); font-size: .88rem; }
+  /* Sections: space, not dividers. No labels above headings. */
+  section { padding: 120px 0 72px; }
+  @media (max-width: 640px) { section { padding: 96px 0 48px; } }
+  .section-head { max-width: 40rem; margin-bottom: 48px; }
+  .section-head p { margin-top: 16px; }
+  @media (max-width: 640px) { .section-head { margin-bottom: 32px; } }
+
+  /* How it works: three ruled timetable rows, each with a live fragment. */
+  .rows { border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 160px 1fr 1fr; gap: 40px; padding: 40px 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .row .when { font: 500 15px/1.4 var(--text); color: var(--accent); padding-top: 6px; }
+  .row h3 { margin-bottom: 12px; }
+  .row p { color: var(--muted); max-width: 30rem; }
+  .row ul { margin: 12px 0 0; padding-left: 1.1em; color: var(--muted); }
+  .row li { margin: 4px 0; }
+  .frag { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 20px; }
+  @media (max-width: 900px) { .row { grid-template-columns: 1fr; gap: 16px; padding: 32px 0; } .row .when { padding: 0; } }
+  .blocked { text-align: center; padding: 28px 20px; }
+  .blocked .ico { width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 12px; display: grid; place-items: center; background: var(--panel2); color: var(--accent); }
+  .blocked .ico svg { width: 24px; height: 24px; }
+  .blocked b { display: block; font: 500 20px/1.25 var(--display); }
+  .blocked p { margin: 8px auto 0; color: var(--muted); font-size: 15px; }
+  .timer { display: flex; align-items: center; gap: 20px; }
+  .ring { width: 88px; height: 88px; flex: none; }
+  .ring circle { fill: none; stroke-width: 7; }
+  .ring .track { stroke: var(--panel2); } .ring .arc { stroke: var(--accent); stroke-linecap: round; }
+  .timer b { display: block; font: 500 32px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .timer span { color: var(--muted); font-size: 14px; }
+
+  /* Example week. */
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-frame); padding: 28px; }
+  .week { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: start; }
+  .week h3 { font-size: 20px; margin-bottom: 4px; font-family: var(--text); letter-spacing: 0; }
+  .facts { list-style: none; margin: 0; padding: 0; }
+  .facts li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .facts li:first-child { border-top: 0; padding-top: 4px; }
+  .facts b { font: 500 22px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+  .chart { position: relative; margin-top: 16px; }
   .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .chart text { fill: var(--muted); font-size: 11px; font-family: inherit; }
-  .chart .grid line { stroke: var(--line); stroke-width: 1; }
-  .chart .bar { fill: var(--chart-on); transition: opacity .15s; }
-  .chart .hit { fill: transparent; cursor: default; }
-  .chart:hover .bar.dim { opacity: .45; }
-  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: .8rem; font-weight: 600; padding: 6px 10px; border-radius: 6px;
-         transform: translate(-50%, -115%); white-space: nowrap; opacity: 0; transition: opacity .12s; }
+  .chart text { fill: var(--muted); font-size: 12px; font-family: var(--text); font-variant-numeric: tabular-nums; }
+  .chart .grid line { stroke: var(--line); }
+  .chart .bar { fill: var(--chart-on); }
+  .chart .hit { fill: transparent; }
+  .chart:hover .bar.dim { opacity: .5; }
+  .tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 6px;
+         transform: translate(-50%, -115%); white-space: nowrap; opacity: 0; }
   .tip.on { opacity: 1; }
-  .tt { display: grid; grid-template-columns: 34px repeat(5, 1fr); gap: 4px; font-size: .68rem; }
-  .tt .d { text-align: center; color: var(--muted); font-weight: 600; padding-bottom: 2px; }
-  .tt .p { color: var(--faint); align-self: center; text-align: right; padding-right: 4px; }
-  .tt .c { border-radius: 5px; padding: 6px 6px 6px 8px; min-height: 30px; font-weight: 600; color: var(--ink); position: relative; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .tt .c::before { content: ""; position: absolute; left: 0; top: 5px; bottom: 5px; width: 3px; border-radius: 2px; background: var(--s); }
-  .tt .c.free { background: var(--panel); color: var(--faint); font-weight: 500; } .tt .c.free::before { display: none; }
-  .legend { display: flex; gap: 14px; font-size: .8rem; color: var(--muted); margin: 0 0 10px; }
+  @media (max-width: 900px) { .week { grid-template-columns: 1fr; gap: 24px; } .panel { padding: 20px; } }
+
+  /* Setup: an ordered sequence along one rule. */
+  .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--panel2); margin-bottom: 32px; }
+  .tabs button { font: 500 15px var(--text); min-height: 40px; padding: 0 18px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px var(--shadow); }
+  ol.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; counter-reset: step; border-top: 2px solid var(--ink); }
+  ol.steps li { counter-increment: step; padding-top: 20px; }
+  ol.steps li::before { content: counter(step); display: block; font: 500 15px/1 var(--display); color: var(--accent); margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+  ol.steps h3 { font-size: 22px; margin-bottom: 8px; }
+  ol.steps p { color: var(--muted); }
+  kbd { font: 500 0.9em var(--text); background: var(--panel2); padding: 1px 6px; border-radius: 5px; color: var(--ink); }
+  @media (max-width: 900px) { ol.steps { grid-template-columns: 1fr; gap: 0; } ol.steps li { padding: 20px 0; border-bottom: 1px solid var(--line); } }
+
+  /* Parents: the one full-width green band. */
+  .band { background: var(--band); color: var(--band-ink); }
+  .band h2 { color: var(--band-ink); }
+  .band p, .band li { color: var(--band-muted); }
+  .band a:not(.btn) { color: var(--band-ink); }
+  .band .wrap { display: grid; grid-template-columns: 1fr 340px; gap: 64px; align-items: center; }
+  .band ul { list-style: none; padding: 0; margin: 28px 0 32px; }
+  .band li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.14); }
+  .band li svg { width: 20px; height: 20px; color: var(--band-ink); margin-top: 3px; }
+  .band li b { color: var(--band-ink); font-weight: 500; }
+  .btn.on-band { color: var(--band-ink); border-color: rgba(255,255,255,.5); }
+  .btn.on-band:hover { background: rgba(255,255,255,.1); border-color: #fff; color: #fff; }
+  .phone { width: 320px; max-width: 100%; margin: 0 auto; border-radius: 40px; padding: 10px; background: #0b100d; box-shadow: 0 24px 48px rgba(0,0,0,.3); }
+  .phone-screen { border-radius: 31px; overflow: hidden; background: var(--bg); color: var(--ink); padding: 34px 14px 16px; position: relative; }
+  .phone-screen::before { content: ""; position: absolute; top: 10px; left: 50%; width: 80px; height: 20px; transform: translateX(-50%); background: #0b100d; border-radius: 12px; }
+  .ph-h { display: flex; justify-content: space-between; align-items: baseline; margin: 2px 4px 12px; }
+  .ph-h b { font: 500 18px/1.2 var(--display); }
+  .ph-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 12px; margin-bottom: 8px; font-size: 14px; }
+  .ph-card h5 { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .ph-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ph-grid b { display: block; font: 500 20px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+  .ph-grid span { font-size: 13px; color: var(--muted); }
+  .ph-req { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .ph-req span { text-align: center; font-size: 13px; font-weight: 500; padding: 8px; border-radius: 8px; border: 1px solid var(--line-strong); }
+  .ph-req span.yes { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+  .ph-alert { display: flex; gap: 10px; align-items: flex-start; }
+  .ph-alert i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-top: 6px; flex: none; }
+  .ph-alert b { display: block; font-weight: 500; font-size: 14px; }
+  .ph-alert span { color: var(--muted); font-size: 13px; }
+  .legend { display: flex; gap: 12px; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
   .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  @media (max-width: 900px) { .band .wrap { grid-template-columns: 1fr; gap: 48px; } }
 
-  /* Setup */
-  .tabs { display: inline-flex; background: var(--soft); border-radius: 9px; padding: 3px; margin-bottom: 26px; }
-  .tabs button { font: 500 .92rem var(--sans); color: var(--muted); background: none; border: 0; padding: 7px 18px; border-radius: 7px; cursor: pointer; }
-  .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px var(--shadow); }
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
-  .step { counter-increment: step; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
-  .step h3 { margin: 0 0 8px; font-size: 1.08rem; }
-  .step h3::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; margin-bottom: 14px;
-                     background: var(--tint-green); color: var(--accent); font-size: .9rem; font-weight: 700; }
-  .step p { margin: 0; color: var(--muted); font-size: .96rem; }
-  kbd { font-family: var(--mono); font-size: .85em; background: var(--soft); color: #b8322b; padding: 1px 5px; border-radius: 4px; }
-  :root[data-theme="dark"] kbd { color: #ff7369; }
+  /* Pricing: a comparison, not floating cards. */
+  .sale { display: inline-block; margin-bottom: 20px; padding: 8px 14px; border-radius: var(--r-control); background: var(--panel2); font-weight: 500; }
+  .compare { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-frame); overflow: hidden; }
+  .compare th, .compare td { text-align: left; padding: 16px 24px; border-top: 1px solid var(--line); vertical-align: top; }
+  .compare thead th { border-top: 0; padding-top: 28px; padding-bottom: 24px; vertical-align: bottom; }
+  .compare thead th:first-child { width: 44%; }
+  .plan-name { display: block; font: 500 22px/1.2 var(--display); }
+  .price { display: block; margin-top: 8px; font: 500 36px/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .price s { font-size: 18px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+  .price small, .per { font: 400 15px var(--text); color: var(--muted); letter-spacing: 0; }
+  .per { display: block; margin: 4px 0 16px; }
+  .compare td { color: var(--muted); font-size: 15px; }
+  .compare tbody th { font-weight: 500; font-size: 15px; }
+  .yes-ico, .no-ico { width: 20px; height: 20px; }
+  .yes-ico { color: var(--accent); } .no-ico { color: var(--line-strong); }
+  .fine { margin-top: 16px; font-size: 14px; color: var(--muted); max-width: 46rem; }
+  @media (max-width: 640px) {
+    .compare { table-layout: fixed; }
+    .compare th, .compare td { padding: 12px 8px; } .compare th:first-child { padding-left: 14px; }
+    .compare thead th:first-child { width: 40%; } .compare thead th:first-child .plan-name { font-size: 15px !important; }
+    .price { font-size: 26px; } .price s { display: block; margin: 2px 0 0; font-size: 15px; }
+    .compare .btn { width: 100%; padding: 0 6px; min-height: 44px; font-size: 14px; }
+    .compare tbody th { font-size: 14px; }
+  }
 
-  /* Parents */
-  .parents { display: grid; grid-template-columns: 1fr 320px; gap: 56px; align-items: center; }
-  .checks { list-style: none; padding: 0; margin: 0 0 28px; }
-  .checks li { display: flex; gap: 12px; margin: 14px 0; color: var(--muted); }
-  .checks li::before { content: "✓"; flex: none; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: var(--tint-green); color: var(--accent); font-weight: 700; font-size: .8rem; margin-top: 2px; }
-  .checks strong { color: var(--ink); }
-  .phone { width: 300px; margin: 0 auto; border-radius: 40px; padding: 10px; background: #111; box-shadow: 0 30px 70px var(--shadow); }
-  .phone-screen { border-radius: 31px; overflow: hidden; background: var(--bg); padding: 32px 14px 18px; position: relative; }
-  .phone-screen::before { content: ""; position: absolute; top: 9px; left: 50%; width: 76px; height: 20px; transform: translateX(-50%); background: #111; border-radius: 12px; }
-  .ph-h { font-weight: 800; font-size: 1.05rem; margin: 4px 2px 10px; letter-spacing: -.01em; }
-  .ph-card { background: var(--panel2); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
-  .ph-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .ph-stat b { display: block; font-size: 1.15rem; } .ph-stat span { font-size: .68rem; color: var(--muted); }
-  .ph-label { font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; color: var(--faint); font-weight: 700; margin-bottom: 6px; }
-  .ph-req { display: flex; gap: 6px; margin-top: 8px; } .ph-req span { flex: 1; text-align: center; font-size: .72rem; font-weight: 700; padding: 6px; border-radius: 6px; background: var(--soft); }
-  .ph-req span.yes { background: var(--btn); color: var(--btn-ink); }
-  .ph-alert { display: flex; gap: 8px; align-items: flex-start; font-size: .72rem; } .ph-alert i { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-top: 4px; flex: none; }
-  .ph-alert b { display: block; font-size: .78rem; } .ph-alert span { color: var(--muted); }
-
-  /* Pricing */
-  .sale { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; background: var(--tint-yellow); color: var(--ink); border-radius: 10px; padding: 12px 16px; margin: 0 auto 18px; max-width: 760px; font-size: .96rem; }
-  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px; margin: 0 auto; text-align: left; }
-  .plan { border: 1px solid var(--line); border-radius: 14px; padding: 28px; }
-  .plan.pro { background: var(--tint-green); border-color: transparent; }
-  .plan h3 { margin: 0 0 10px; font-size: 1.1rem; }
-  .plan .price { font-size: 2.4rem; font-weight: 800; letter-spacing: -.03em; margin: 0; }
-  .plan .price s { font-size: 1.15rem; color: var(--faint); font-weight: 500; margin-left: 4px; }
-  .plan .price small { font-size: .98rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
-  .plan .price-alt { color: var(--muted); font-size: .92rem; margin: 2px 0 0; }
-  .plan ul { list-style: none; margin: 20px 0 0; padding: 0; font-size: .96rem; }
-  .plan li { margin: 9px 0; padding-left: 26px; position: relative; color: var(--muted); }
-  .plan li::before { content: "✓"; position: absolute; left: 0; color: var(--accent); font-weight: 700; }
-  .plan li strong { color: var(--ink); }
-  .plan .fine { color: var(--muted); font-size: .86rem; margin: 18px 0 0; }
-
-  /* Help: a callout and toggle lists */
-  .callout { display: flex; gap: 14px; background: var(--panel2); border-radius: 10px; padding: 18px 20px; max-width: 760px; margin: 0 auto 10px; }
-  .callout .icon { font-size: 1.3rem; line-height: 1.4; flex: none; }
-  .callout p { margin: 0; color: var(--ink); }
-  .toggles { max-width: 760px; margin: 0 auto; }
+  /* Help: plain rows. */
+  .faq { max-width: 46rem; border-top: 1px solid var(--line); }
   details { border-bottom: 1px solid var(--line); }
-  summary { list-style: none; cursor: pointer; padding: 16px 4px; font-weight: 600; display: flex; align-items: center; gap: 10px; border-radius: 6px; }
+  summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 56px; padding: 14px 0; font-weight: 500; font-size: 17px; }
   summary::-webkit-details-marker { display: none; }
-  summary::before { content: ""; width: 0; height: 0; border-left: 6px solid var(--muted); border-top: 5px solid transparent; border-bottom: 5px solid transparent; transition: transform .15s; flex: none; }
-  details[open] summary::before { transform: rotate(90deg); }
-  summary:hover { background: var(--soft); }
-  details .body { padding: 0 4px 18px 20px; color: var(--muted); }
-  details .body p { margin: 0 0 10px; } details .body p:last-child { margin: 0; }
-  details .body a { color: var(--accent); }
+  summary::after { content: ""; width: 9px; height: 9px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); margin-right: 4px; flex: none; }
+  details[open] summary::after { transform: rotate(225deg); }
+  details .body { padding: 0 0 20px; color: var(--muted); max-width: 40rem; }
+  details .body p + p { margin-top: 10px; }
 
-  /* Closing call to action and footer */
-  .cta { text-align: center; padding: 120px 0 112px; }
-  .cta .logo { width: 56px; height: 56px; border-radius: 14px; margin-bottom: 22px; }
-  footer { border-top: 1px solid var(--line); padding: 36px 0 calc(48px + env(safe-area-inset-bottom, 0px)); font-size: .9rem; }
-  footer .wrap { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-  footer .brand { margin: 0; }
-  footer nav { display: flex; gap: 6px 22px; flex-wrap: wrap; }
-  footer a { color: var(--muted); text-decoration: none; } footer a:hover { color: var(--ink); }
-  footer small { display: block; color: var(--faint); margin-top: 8px; }
-
-  @media (max-width: 860px) {
-    .bento { grid-template-columns: 1fr 1fr; } .tile, .tile.wide { grid-column: span 1; }
-    .parents { grid-template-columns: 1fr; gap: 40px; } .two { grid-template-columns: 1fr; }
-    .nav-links { display: none; } .nav .wrap { justify-content: space-between; } .brand { margin-right: auto; }
-  }
-  @media (max-width: 720px) {
-    .wrap { padding: 0 16px; }
-    .hero { padding-top: 52px; } section { padding-top: 76px; }
-    .bento, .steps, .plans, .stats { grid-template-columns: 1fr; }
-    .actions .btn { width: 100%; }
-    .app { margin-top: 44px; } .app-body { grid-template-columns: 1fr; } .app-side { display: none; } .app-main { padding: 18px; }
-    .app-hero { gap: 14px; padding: 14px; } .app-ring { width: 70px; height: 70px; } .app-tiles { grid-template-columns: 1fr 1fr; } .app-tile:nth-child(3) { display: none; }
-    .stat .v { font-size: 2rem; } .plan { padding: 22px; } .cta { padding: 88px 0 80px; }
-  }
+  /* Last call and footer. */
+  .last { padding: 96px 0; }
+  .last .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 32px; }
+  .last h2 { max-width: 16ch; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 calc(32px + env(safe-area-inset-bottom, 0px)); font-size: 14px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); text-decoration: underline; }
+  @media (hover: hover) and (pointer: fine) { .nav-links a, footer a { transition: color 150ms ease; } }
+  @media (prefers-contrast: more) { :root { --line: var(--line-strong); } }
 </style>
 </head>
 <body>
-<a class="skip" href="#top">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m8.8 12.2 2.3 2.3 4.2-4.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M7 12h10"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15.5 6 9.5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.75"/></symbol>
+  </defs>
+</svg>
+
 <nav class="nav" id="nav" aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="logo.png" alt="" width="26" height="26">ClassGuard</a>
+    <a class="brand" href="#main"><img src="logo.png" alt="" width="28" height="28">ClassGuard</a>
     <div class="nav-links">
-      <a href="#what">Features</a><a href="#parents-title">Parents</a><a href="#pricing">Pricing</a><a href="#before">Help</a>
+      <a href="#how">How it works</a><a href="#parents">Parents</a><a href="#pricing">Pricing</a><a href="#help">Help</a>
     </div>
     <button id="cg-gear" class="cg-gear inline"></button>
     <a class="btn primary small" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a>
   </div>
 </nav>
-<main id="top">
-  <header class="hero wrap">
-    <img class="logo" src="logo.png" alt="ClassGuard logo" width="72" height="72">
-    <h1>Study first.<br><span class="mark">Games later.</span></h1>
-    <p class="lede">ClassGuard locks the games, apps and websites you choose during class, while homework is unfinished, and for focus sessions. Then it gets out of the way.</p>
-    <p class="note-os" id="other-device" hidden>ClassGuard runs on Windows PCs and Macs. Open this page on your computer, or download it below.</p>
-    <div class="actions" id="actions">
-      <a class="btn primary" id="primary" href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">
-        <svg id="primary-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"></svg><span id="primary-text">Download for Windows</span>
-      </a>
-      <a class="btn" id="secondary" href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuard-Installer.dmg">
-        <svg id="secondary-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"></svg><span id="secondary-text">Download for Mac</span>
-      </a>
-    </div>
-    <p class="meta" id="meta">Free · 14 days of Pro included · Windows 10 or 11 · macOS 14 or later</p>
 
-    <div class="app reveal" aria-hidden="true">
-      <div class="app-bar"><span></span><span></span><span></span></div>
-      <div class="app-body">
-        <div class="app-side">
-          <div class="app-brand"><img src="logo.png" alt="">ClassGuard</div>
-          <div class="app-nav on">Right now</div><div class="app-nav">Homework</div><div class="app-nav">Assessments</div><div class="app-nav">Due tomorrow</div><div class="app-nav">Focus session</div>
+<main id="main">
+  <header class="hero">
+    <div class="wrap">
+      <div>
+        <h1 class="rise" style="--d:600ms;--y:12px">Locks games during class, and until homework's done.</h1>
+        <p class="lead rise" style="--delay:80ms;--y:8px">ClassGuard follows a student's school timetable and blocks the games, apps and websites they choose. Free time comes back once the work is finished.</p>
+        <p class="fact rise" style="--delay:80ms;--y:8px">Free for Mac and Windows. Parents can see a weekly summary.</p>
+        <p class="note-os" id="other-device" hidden>ClassGuard runs on Windows PCs and Macs. Open this page on the computer, or download it below.</p>
+        <div class="actions rise" style="--delay:140ms;--y:6px">
+          <a class="btn primary" id="primary" href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">
+            <svg id="primary-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"></svg><span id="primary-text">Download for Windows</span>
+          </a>
+          <a class="btn" href="#parents">See the parent view</a>
         </div>
-        <div class="app-main">
-          <div class="app-h">Right now</div>
-          <div class="app-sub">Monday 30 November</div>
-          <div class="app-hero">
-            <svg class="app-ring" viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="40" fill="none" stroke-width="7"/><circle class="arc" cx="50" cy="50" r="40" fill="none" stroke-width="7" stroke-linecap="round" transform="rotate(-90 50 50)"/>
-              <path d="M40 47v-6a10 10 0 0 1 20 0v6" fill="none" stroke="var(--accent)" stroke-width="4"/><rect x="36" y="46" width="28" height="22" rx="4" fill="var(--accent)"/></svg>
-            <div><span class="app-pill">● Locked</span><div class="app-title">Maths Methods</div><div class="app-detail">Period 2 · 9:50–10:38 am</div></div>
+        <p class="also rise" style="--delay:140ms;--y:6px"><a id="secondary" href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuard-Installer.dmg"><svg id="secondary-icon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"></svg><span id="secondary-text">Download for Mac</span></a></p>
+        <p class="meta num" id="meta">Windows 10 or 11 · macOS 14 or later</p>
+      </div>
+
+      <div class="window lock-seq play" id="lockmock" aria-label="Example of ClassGuard during a school day" role="img">
+        <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i><span class="eg">Example</span></div>
+        <div class="win-body" aria-hidden="true">
+          <div class="day">
+            <div class="day-head"><b>Monday</b><span class="eg">Term 4 · Week 8</span></div>
+            <div class="period"><time>8:45</time><div class="slot"><span class="label">English</span></div></div>
+            <div class="period now"><time>9:50</time><div class="slot"><span class="fill"></span><span class="label nowlabel"><span>Maths Methods</span><span class="lock lockmark"><svg><use href="#i-lock"/></svg>Locked</span></span></div></div>
+            <div class="period break"><time>10:38</time><div class="slot"><span class="label">Recess</span></div></div>
+            <div class="period"><time>11:00</time><div class="slot"><span class="label">Chemistry</span></div></div>
+            <div class="period"><time>12:00</time><div class="slot"><span class="label">HASS</span></div></div>
           </div>
-          <div class="app-tiles">
-            <div class="app-tile"><small>Homework</small><b>2 to finish</b><span>Next: English</span></div>
-            <div class="app-tile"><small>Next assessment</small><b>Business</b><span>In 4 days</span></div>
-            <div class="app-tile"><small>Focus</small><b>Not running</b><span>Start a session</span></div>
+          <div class="side">
+            <div class="status after"><svg><use href="#i-shield"/></svg><div><b>Games locked until 10:38</b><span class="muted">Maths Methods, period 2</span></div></div>
+            <div>
+              <h4>Locked right now</h4>
+              <div class="chips"><span class="chip locked"><svg><use href="#i-lock"/></svg>Roblox</span><span class="chip locked"><svg><use href="#i-lock"/></svg>Minecraft</span><span class="chip locked"><svg><use href="#i-lock"/></svg>youtube.com</span></div>
+            </div>
+            <div>
+              <h4>Homework · 2 left</h4>
+              <div class="task done"><span class="box done"><svg><use href="#i-check"/></svg></span><span>Chemistry worksheet<small>Done 4:12 pm</small></span></div>
+              <div class="task"><span class="box"></span><span>English essay plan<small>Due tomorrow</small></span></div>
+              <div class="task"><span class="box"></span><span>Maths 4B, questions 1–10<small>Due Wednesday</small></span></div>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </header>
 
-  <section aria-labelledby="what" class="wrap">
-    <p class="eyebrow">✨ What it does</p>
-    <h2 id="what">Your timetable, your rules.</h2>
-    <p class="sub">Set it up once. ClassGuard knows when you're in class, what's due, and when it's fine to play.</p>
-    <div class="bento">
-      <article class="tile t-blue"><span class="icon" aria-hidden="true">📅</span><h3>Follows your timetable</h3>
-        <p>Locks distractions during class and unlocks for breaks and free periods. Week A/B and any school's bell times.</p></article>
-      <article class="tile t-yellow"><span class="icon" aria-hidden="true">📝</span><h3>Homework comes first</h3>
-        <p>Unfinished homework keeps games locked: all the time, in school hours, or until a time you pick.</p></article>
-      <article class="tile t-pink"><span class="icon" aria-hidden="true">🔒</span><h3>Hard to talk around</h3>
-        <p>Changing the rules, ending focus early or marking work done needs a PIN. Common VPN apps are switched off while locked.</p></article>
-      <article class="tile wide t-green"><span class="icon" aria-hidden="true">⏱️</span><h3>Focus sessions</h3>
-        <p>Lock everything for a few minutes or a few hours, with a countdown. Ending early needs the PIN.</p></article>
-      <article class="tile wide t-purple"><span class="icon" aria-hidden="true">💻</span><h3>Mac and PC, in sync</h3>
-        <p>Homework, assessments and the timetable stay the same on both computers over your home Wi-Fi.</p></article>
-    </div>
-  </section>
-
-  <section aria-labelledby="week-title" class="wrap">
-    <p class="eyebrow">📊 At a glance <span class="eg">EXAMPLE</span></p>
-    <h2 id="week-title">See how the week is going.</h2>
-    <p class="sub">Homework on time, focus minutes and what's coming up, all in one place.</p>
-    <div class="stats reveal">
-      <div class="stat"><div class="v">11<small>/12</small></div><div class="k">homework done on time</div></div>
-      <div class="stat"><div class="v">5h 40m</div><div class="k">of focused study</div></div>
-      <div class="stat"><div class="v">3</div><div class="k">assessments in the next fortnight</div></div>
-    </div>
-    <div class="two">
-      <div class="chart-card reveal">
-        <h3>Focus time</h3><p class="cap">Minutes in locked focus sessions, Monday to Friday</p>
-        <div class="chart" id="focus-chart" role="img" aria-label="Focus minutes: Mon 45, Tue 70, Wed 30, Thu 95, Fri 55"></div>
-        <div class="tip" id="focus-tip"></div>
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="how-title">Three times ClassGuard steps in</h2>
+        <p class="lead">Set it up once with the timetable. After that it knows when a student is in class, what's due, and when it's fine to play.</p>
       </div>
-      <div class="chart-card reveal">
-        <h3>Your timetable</h3><p class="cap">Locks in class, unlocks for breaks and free periods</p>
-        <div class="tt" id="tt" aria-label="Example timetable"></div>
+      <div class="rows">
+        <div class="row">
+          <p class="when">In class</p>
+          <div>
+            <h3>Distractions lock when the bell goes</h3>
+            <p>Games, apps and websites on the block list close at the start of each period and come back at recess, lunch and free periods. Week A and Week B timetables and any school's bell times work.</p>
+          </div>
+          <div class="frag blocked" aria-label="Example of the screen a student sees">
+            <div class="ico" aria-hidden="true"><svg><use href="#i-lock"/></svg></div>
+            <b>Roblox is locked</b>
+            <p>Maths Methods until 10:38 am. It opens again at recess.</p>
+          </div>
+        </div>
+        <div class="row">
+          <p class="when">Until homework's done</p>
+          <div>
+            <h3>Homework comes before games</h3>
+            <p>Unfinished homework keeps distractions locked, all the time, in school hours, or until an evening cut-off. Ticking work off needs the PIN, so a quick click can't unlock everything.</p>
+            <ul><li>Reminders for what's due tomorrow</li><li>Each class asks for its homework, or a "No homework" answer</li></ul>
+          </div>
+          <div class="frag" aria-label="Example homework list">
+            <div class="task done"><span class="box done"><svg><use href="#i-check"/></svg></span><span>Chemistry worksheet<small>Done</small></span></div>
+            <div class="task"><span class="box"></span><span>English essay plan<small>Due tomorrow</small></span></div>
+            <div class="task"><span class="box"></span><span>Maths 4B, questions 1–10<small>Due Wednesday</small></span></div>
+          </div>
+        </div>
+        <div class="row">
+          <p class="when">Focus sessions</p>
+          <div>
+            <h3>A countdown that can't be talked out of</h3>
+            <p>Lock everything for a set time to get through a study block. Ending early needs the PIN, and so do changes to the rules. Common VPN apps are switched off while anything is locked.</p>
+          </div>
+          <div class="frag timer" aria-label="Example focus session">
+            <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="70" transform="rotate(-90 50 50)"/></svg>
+            <div><b>24:13</b><span>left of 45 minutes · Study for the SAC</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <section aria-labelledby="setup" class="wrap">
-    <p class="eyebrow">🚀 Getting started</p>
-    <h2 id="setup">Up and running in three steps.</h2>
-    <p class="sub">The installer asks a few questions, then ClassGuard opens ready to go.</p>
-    <div class="tabs" role="tablist" aria-label="Choose your computer">
-      <button role="tab" id="tab-win" aria-selected="true" aria-controls="steps-win">Windows</button>
-      <button role="tab" id="tab-mac" aria-selected="false" aria-controls="steps-mac">Mac</button>
-    </div>
-    <div class="steps" id="steps-win" role="tabpanel" aria-labelledby="tab-win">
-      <div class="step"><h3>Run the installer</h3><p>Open <kbd>ClassGuardDownloader.exe</kbd>. Agree to the terms, then answer a few questions: where your school is, the school day and a PIN. A parent should choose the PIN.</p></div>
-      <div class="step"><h3>Approve and install</h3><p>Windows asks for administrator approval once. Setup downloads the newest ClassGuard, checks it's genuine and opens it.</p></div>
-      <div class="step"><h3>Add your subjects</h3><p>ClassGuard opens ready to go. Add your subjects to the timetable and choose which games and websites to block.</p></div>
-    </div>
-    <div class="steps" id="steps-mac" role="tabpanel" aria-labelledby="tab-mac" hidden>
-      <div class="step"><h3>Open the installer</h3><p>Open <kbd>ClassGuard-Installer.dmg</kbd>, then open <strong>ClassGuard Installer</strong>. Agree to the terms and answer a few questions: where your school is, the school day and a PIN.</p></div>
-      <div class="step"><h3>Approve and install</h3><p>macOS asks for an administrator password once. The installer downloads the newest ClassGuard, checks it's genuine, puts it in Applications and opens it.</p></div>
-      <div class="step"><h3>Add your subjects</h3><p>ClassGuard opens ready to go. Add your subjects to the timetable and choose what to block.</p></div>
-    </div>
-  </section>
-
-  <section aria-labelledby="parents-title" class="wrap">
-    <div class="parents">
-      <div class="reveal">
-        <p class="eyebrow">👪 For parents</p>
-        <h2 id="parents-title">Know it's working, without looking over their shoulder.</h2>
-        <ul class="checks">
-          <li><span><strong>Daily summaries</strong> on your phone: homework on time, focus time, what's coming up.</span></li>
-          <li><span><strong>Alerts</strong> if protection is turned off, ClassGuard is quit, or the PIN is guessed.</span></li>
-          <li><span><strong>Break requests</strong>: approve with a time limit, or decline with a note.</span></li>
-          <li><span><strong>Their homework list</strong>: subjects, due dates and what's done. What each task says only if your child chooses to share it. Never websites or apps.</span></li>
+  <section aria-labelledby="week-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="week-title">What a week looks like</h2>
+        <p class="lead">The app keeps a simple record of homework and focus time, which the student can see and, if they add one, a parent too.</p>
+      </div>
+      <div class="panel week">
+        <div>
+          <h3>Focus time, an example week</h3>
+          <p class="muted">Minutes in locked focus sessions</p>
+          <div class="chart" id="focus-chart" role="img" aria-label="Example focus minutes: Monday 45, Tuesday 70, Wednesday 30, Thursday 95, Friday 55"></div>
+          <div class="tip" id="focus-tip"></div>
+        </div>
+        <ul class="facts" aria-label="Example week totals">
+          <li><span>Homework done on time</span><b>11 of 12</b></li>
+          <li><span>Focused study</span><b>4 h 55 m</b></li>
+          <li><span>Assessments in the next fortnight</span><b>3</b></li>
+          <li><span class="eg">Example data</span><span></span></li>
         </ul>
-        <a class="btn" href="parent.html">Open the parent page →</a>
       </div>
-      <div class="phone reveal" aria-hidden="true"><div class="phone-screen">
-        <div class="ph-h">Sam's week</div>
-        <div class="ph-card ph-grid">
-          <div class="ph-stat"><b>11/12</b><span>on time</span></div><div class="ph-stat"><b>5h 40m</b><span>focus</span></div>
-        </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="setup">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="setup">Set up in about ten minutes</h2>
+        <p class="lead">The installer asks a few questions, then ClassGuard opens ready to go.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Choose your computer">
+        <button role="tab" id="tab-win" aria-selected="true" aria-controls="steps-win">Windows</button>
+        <button role="tab" id="tab-mac" aria-selected="false" aria-controls="steps-mac">Mac</button>
+      </div>
+      <ol class="steps" id="steps-win" role="tabpanel" aria-labelledby="tab-win">
+        <li><h3>Run the installer</h3><p>Open <kbd>ClassGuardDownloader.exe</kbd>, agree to the terms, and answer a few questions: where the school is, the school day and a PIN. A parent should choose the PIN.</p></li>
+        <li><h3>Approve and install</h3><p>Windows asks for administrator approval once. Setup downloads the newest ClassGuard, checks it's genuine and opens it.</p></li>
+        <li><h3>Add the subjects</h3><p>ClassGuard opens with the school day set up. Add subjects to the timetable and choose which games and websites to block.</p></li>
+      </ol>
+      <ol class="steps" id="steps-mac" role="tabpanel" aria-labelledby="tab-mac" hidden>
+        <li><h3>Open the installer</h3><p>Open <kbd>ClassGuard-Installer.dmg</kbd>, then <strong>ClassGuard Installer</strong>. Agree to the terms and answer a few questions: where the school is, the school day and a PIN.</p></li>
+        <li><h3>Approve and install</h3><p>macOS asks for an administrator password once. The installer downloads the newest ClassGuard, checks it's genuine, puts it in Applications and opens it.</p></li>
+        <li><h3>Add the subjects</h3><p>ClassGuard opens with the school day set up. Add subjects to the timetable and choose what to block.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band" id="parents" aria-labelledby="parents-title">
+    <div class="wrap">
+      <div>
+        <h2 id="parents-title">For parents: see how it's going without hovering</h2>
+        <ul>
+          <li><svg aria-hidden="true"><use href="#i-eye"/></svg><span><b>A summary on your phone.</b> Homework on time, focus time and what's coming up.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-bell"/></svg><span><b>Notifications</b> when your child asks for a break, or if protection is turned off or ClassGuard is quit.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-clock"/></svg><span><b>Break requests</b> you can approve with a time limit, or decline with a note.</span></li>
+          <li><svg aria-hidden="true"><use href="#i-shield"/></svg><span><b>Their homework list</b>, and what each task says only if they choose to share it. Never websites or apps.</span></li>
+        </ul>
+        <a class="btn on-band" href="parent.html">Open the parent page</a>
+      </div>
+      <div class="phone" role="img" aria-label="Example of the parent page on a phone"><div class="phone-screen" aria-hidden="true">
+        <div class="ph-h"><b>Sam's week</b><span class="eg">Example</span></div>
+        <div class="ph-card ph-grid"><div><b>11/12</b><span>on time</span></div><div><b>4h 55m</b><span>focus</span></div></div>
         <div class="ph-card">
-          <div class="ph-label">Homework, last 4 weeks</div>
-          <div class="legend" style="font-size:.66rem;gap:10px;margin-bottom:4px"><span><i style="background:var(--chart-on)"></i>On time</span><span><i style="background:var(--chart-late)"></i>Late</span></div>
-          <div class="chart" id="parent-chart"></div>
-        </div>
-        <div class="ph-card">
-          <div class="ph-label">Request</div>
-          <div style="font-size:.8rem;font-weight:700">A 30-minute break</div>
-          <div style="font-size:.7rem;color:var(--muted)">“Finished my maths early”</div>
+          <h5>Break request · 4:05 pm</h5>
+          <div style="font-weight:500">A 30-minute break</div>
+          <div class="muted" style="font-size:13px">"Finished my maths early"</div>
           <div class="ph-req"><span>Decline</span><span class="yes">Approve</span></div>
+        </div>
+        <div class="ph-card">
+          <h5>Homework, last 4 weeks</h5>
+          <div class="legend"><span><i style="background:var(--chart-on)"></i>On time</span><span><i style="background:var(--chart-late)"></i>Late</span></div>
+          <div class="chart" id="parent-chart"></div>
         </div>
         <div class="ph-card ph-alert"><i></i><div><b>ClassGuard was quit</b><span>Tue 4:12 pm · with the PIN</span></div></div>
       </div></div>
     </div>
   </section>
 
-  <section aria-labelledby="pricing" id="pricing-section" class="wrap center">
-    <p class="eyebrow">💳 Pricing</p>
-    <h2 id="pricing">Free to start. Pro when you want more.</h2>
-    <p class="sub">Every new account can start 14 days of Pro free. No card needed, and it doesn't turn into a subscription by itself.</p>
-    <div class="sale" id="sale" hidden><span>🎓 <strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</span></div>
-    <div class="plans">
-      <article class="plan">
-        <h3>Free</h3>
-        <p class="price">$0</p>
-        <p class="price-alt">Forever</p>
-        <ul>
-          <li>Class-time blocking from your timetable</li>
-          <li>Homework list, reminders and assessment countdowns</li>
-          <li>Focus sessions and Holiday Mode</li>
-          <li>Your choice of apps and websites to block</li>
-          <li>PIN protection</li>
-        </ul>
-      </article>
-      <article class="plan pro">
-        <h3>ClassGuard Pro</h3>
-        <p class="price"><span id="pro-yearly">$39</span> <s id="pro-was" hidden>$39</s><small> a year</small></p>
-        <p class="price-alt">or <span id="pro-monthly">$4.99</span> a month · AUD · renews automatically, cancel anytime</p>
-        <ul>
-          <li><strong>Sync your Mac and PC</strong>: homework, assessments, timetable and focus sessions</li>
-          <li><strong>Homework lock</strong>: apps stay locked until homework is done</li>
-          <li><strong>Parents</strong>: summaries, alerts and break requests</li>
-          <li><strong>Scheduled holidays</strong> and flexible timetables</li>
-        </ul>
-        <p class="fine">The price shown is the full price, with no extra fees. Cancel in ClassGuard → Settings → Account → Manage subscription; Pro keeps working until the end of the period you paid for. If you don't upgrade, what you've set up keeps working; you just can't change the Pro settings. Upgrade in ClassGuard → Settings → Account.</p>
-      </article>
+  <section id="pricing" aria-labelledby="pricing-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="pricing-title">Free to use, with Pro for families who want more</h2>
+        <p class="lead">Every new account can start 14 days of Pro free. No card needed, and it doesn't turn into a subscription by itself.</p>
+      </div>
+      <p class="sale" id="sale" hidden><strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</p>
+      <table class="compare">
+        <caption class="eg" style="text-align:left;caption-side:bottom;padding-top:12px">Prices in Australian dollars.</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="plan-name" style="font-size:18px">What's included</span></th>
+            <th scope="col"><span class="plan-name">Free</span><span class="price">$0</span><span class="per">forever</span><a class="btn" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a></th>
+            <th scope="col"><span class="plan-name">Pro</span><span class="price"><span id="pro-yearly">$39</span><s id="pro-was" hidden>$39</s></span><span class="per">a year, or <span id="pro-monthly" class="num">$4.99</span> a month</span><a class="btn primary" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Try Pro free</a></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Locks during class from the timetable</th><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+          <tr><th scope="row">Homework list, reminders, assessment countdowns</th><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+          <tr><th scope="row">Focus sessions, Holiday Mode, PIN protection</th><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+          <tr><th scope="row">Homework lock: games stay locked until it's done</th><td><svg class="no-ico" aria-label="Not included"><use href="#i-dash"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+          <tr><th scope="row">Parents: summaries, notifications, break requests</th><td><svg class="no-ico" aria-label="Not included"><use href="#i-dash"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+          <tr><th scope="row">Mac and PC kept in sync</th><td><svg class="no-ico" aria-label="Not included"><use href="#i-dash"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+          <tr><th scope="row">Scheduled holidays and flexible timetables</th><td><svg class="no-ico" aria-label="Not included"><use href="#i-dash"/></svg></td><td><svg class="yes-ico" aria-label="Included"><use href="#i-check"/></svg></td></tr>
+        </tbody>
+      </table>
+      <p class="fine">Pro renews automatically; cancel any time in ClassGuard → Settings → Account → Manage subscription, and Pro keeps working until the end of the period paid for. The price shown is the full price. If you don't upgrade after the trial, what you've set up keeps working; you just can't change the Pro settings. <a href="terms.html#pro">Refunds</a>.</p>
     </div>
   </section>
 
-  <section aria-labelledby="before" class="wrap">
-    <div class="center"><p class="eyebrow">💡 Help</p><h2 id="before">Before you install</h2></div>
-    <div class="callout"><span class="icon" aria-hidden="true">⚠️</span><p><strong>Your computer will warn you.</strong> ClassGuard isn't code-signed yet. That's a certificate we haven't bought yet, not anything wrong with the download.</p></div>
-    <div class="toggles">
-      <details><summary>Windows says "Windows protected your PC"</summary><div class="body"><p>Choose <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Needs Windows 10 or 11, 64-bit.</p></div></details>
-      <details><summary>macOS says it can't check ClassGuard Installer</summary><div class="body"><p>Open <kbd>System Settings</kbd> → <kbd>Privacy &amp; Security</kbd>, scroll down and choose <kbd>Open Anyway</kbd>. Needs a Mac with Apple silicon (M1 or newer) and macOS 14 or later.</p></div></details>
-      <details><summary>How do updates work?</summary><div class="body"><p>Once installed, ClassGuard updates itself. Every update is signed by ClassGuard and checked before it installs. You can check any download against the SHA-256 listed on the <a href="https://github.com/Class-Guard/classguard-releases/releases/latest">release page</a>.</p></div></details>
-      <details><summary>What does ClassGuard collect?</summary><div class="body"><p>Homework, your timetable and the PIN stay on your computers. Parents see summaries only. Read the <a href="privacy.html">privacy policy</a> for everything.</p></div></details>
+  <section id="help" aria-labelledby="help-title">
+    <div class="wrap">
+      <div class="section-head"><h2 id="help-title">Before you install</h2></div>
+      <div class="faq">
+        <details><summary>Windows says "Windows protected your PC"</summary><div class="body"><p>ClassGuard isn't code-signed with a paid certificate yet, so Windows warns about it. Choose <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Needs Windows 10 or 11, 64-bit.</p></div></details>
+        <details><summary>macOS says it can't check ClassGuard Installer</summary><div class="body"><p>Open <kbd>System Settings</kbd> → <kbd>Privacy &amp; Security</kbd>, scroll down and choose <kbd>Open Anyway</kbd>. Needs a Mac with Apple silicon (M1 or newer) and macOS 14 or later.</p></div></details>
+        <details><summary>How do updates work?</summary><div class="body"><p>Once installed, ClassGuard updates itself. Every update is signed by ClassGuard and checked before it installs. You can check any download against the SHA-256 on the <a href="https://github.com/Class-Guard/classguard-releases/releases/latest">release page</a>.</p></div></details>
+        <details><summary>Can a student just turn it off?</summary><div class="body"><p>Changing the rules, ending a focus session early, quitting or removing ClassGuard all need the PIN. A parent can also get a notification if protection stops. No blocker is perfect: an administrator account on the computer can get around any of them, which is why ClassGuard warns parents if the student's account is an administrator.</p></div></details>
+        <details><summary>What does ClassGuard collect?</summary><div class="body"><p>Homework, the timetable and the PIN stay on your computers. Parents see summaries and the homework list. The <a href="privacy.html">privacy policy</a> has everything.</p></div></details>
+      </div>
     </div>
   </section>
 
-  <section class="cta wrap center">
-    <img class="logo" src="logo.png" alt="" width="56" height="56">
-    <h2>Ready when you are.</h2>
-    <p class="sub" style="margin-bottom:28px">Free for Windows and Mac. Set up in a few minutes.</p>
-    <div class="actions"><a class="btn primary" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download ClassGuard</a><a class="btn" href="parent.html">I'm a parent</a></div>
+  <section class="last" aria-labelledby="last-title">
+    <div class="wrap">
+      <h2 id="last-title">Get the timetable sorted tonight.</h2>
+      <a class="btn primary" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download ClassGuard</a>
+    </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <div><a class="brand" href="#top"><img src="logo.png" alt="" width="22" height="22">ClassGuard</a><small>Study first. Games later.</small></div>
+    <span>© 2026 ClassGuard</span>
     <nav aria-label="Footer">
-      <a href="https://github.com/Class-Guard/classguard-releases/releases/latest">Release notes</a>
-      <a href="https://github.com/Class-Guard/classguard-releases/releases">All releases</a>
-      <a href="#pricing">Pricing</a>
-      <a href="parent.html">For parents</a>
       <a href="privacy.html">Privacy</a>
       <a href="privacy.html#cookies">Cookies</a>
       <a href="terms.html">Terms</a>
       <a href="terms.html#pro">Refunds</a>
-      <a href="mailto:support@classguard.app">Contact</a>
+      <a href="parent.html">For parents</a>
+      <a href="https://github.com/Class-Guard/classguard-releases/releases/latest">Release notes</a>
+      <a href="mailto:support@classguard.app">support@classguard.app</a>
     </nav>
   </div>
 </footer>
@@ -602,6 +717,17 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   // Gentle reveal as sections scroll into view.
   const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }, { threshold: 0.15 }) : null;
   document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+
+  // The lock moment replays when the window is hovered or tapped (stopping any run in progress first).
+  const mock = document.getElementById("lockmock");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  if (mock) {
+    let last = 0;
+    const replay = () => { if (still.matches || Date.now() - last < 1500) return; last = Date.now();
+      mock.classList.remove("play"); void mock.offsetWidth; mock.classList.add("play"); };
+    mock.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") replay(); });
+    mock.addEventListener("click", replay);
+  }
 })();
 </script>
 </body>
