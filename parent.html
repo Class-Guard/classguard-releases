@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ClassGuard">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
 
@@ -17,12 +20,8 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+         padding: 0 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
   main { max-width: 720px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 12px; margin: 8px 0 20px; }
-  header img { width: 40px; height: 40px; border-radius: 10px; }
-  header h1 { font-size: 1.2rem; margin: 0; flex: 1; }
-  header button { font-size: .85rem; }
   h2 { font-size: 1.5rem; margin: 0 0 4px; letter-spacing: -.01em; }
   .sub { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
@@ -99,15 +98,96 @@
   footer a { color: var(--muted); }
   [hidden] { display: none !important; }
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  /* ---- The website's look ("The Timetable"): same fonts, buttons, radii and motion as the home page. ---- */
+  :root { --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+          --text: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+          --ease-out: cubic-bezier(0.23, 1, 0.32, 1); --r-control: 8px; --r-panel: 12px; --r-frame: 20px; }
+  body { font: 400 16px/1.55 var(--text); -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .topbar { position: sticky; top: 0; z-index: 10; margin: 0 -16px 28px; padding: env(safe-area-inset-top, 0px) 16px 0; background: var(--bg); border-bottom: 1px solid var(--line); transition: box-shadow 200ms ease; }
+  .topbar.scrolled { box-shadow: 0 1px 16px var(--shadow); }
+  .topbar .in { max-width: 720px; margin: 0 auto; height: 60px; display: flex; align-items: center; gap: 6px; }
+  .topbar .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); text-decoration: none; font: 500 18px/1 var(--display); letter-spacing: -0.01em; min-width: 0; }
+  .topbar .brand img { width: 30px; height: 30px; border-radius: 8px; }
+  .topbar .brand small { font: 400 15px var(--text); color: var(--muted); letter-spacing: 0; white-space: nowrap; }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-control); color: var(--muted); transition: background-color 150ms ease, color 150ms ease; }
+  .icon-btn:hover { background: var(--panel2); color: var(--ink); }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .topbar .cg-gear.inline { width: 40px; height: 40px; border-radius: var(--r-control); border-color: transparent; background: transparent; }
+  .topbar .cg-gear.inline:hover { background: var(--panel2); }
+  .topbar .support { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); color: var(--ink); text-decoration: none; font-weight: 500; font-size: 15px; transition: background-color 150ms ease; }
+  .topbar .support:hover { background: var(--panel); }
+  @media (max-width: 420px) { .topbar .brand small { display: none; } }
+
+  h2 { font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); line-height: 1.1; margin: 0 0 8px; }
+  .sub { font-size: 1.02rem; }
+  .card { border-radius: var(--r-panel); padding: 20px; }
+  #welcome .card, #link .card { border-radius: var(--r-frame); padding: 32px 28px; }
+  @media (max-width: 520px) { #welcome .card, #link .card { padding: 24px 20px; } }
+  .label { font: 500 13px var(--text); letter-spacing: 0; text-transform: none; color: var(--muted); }
+  details.fold > summary { min-height: 60px; padding: 14px 20px; border-radius: var(--r-panel); transition: background-color 150ms ease; }
+  details.fold > summary:hover { background: color-mix(in srgb, var(--panel2) 50%, transparent); }
+  details.fold > summary .label { font: 500 18px/1.2 var(--display); letter-spacing: -0.01em; color: var(--ink); }
+  details.fold .fold-body { padding: 0 20px 20px; }
+  .badge { font: 500 12.5px var(--text); padding: 3px 10px; }
+  .stat { border-radius: var(--r-panel); }
+  .stat .v { font: 500 1.75rem/1.1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .row .t b, .hwrow b { font-weight: 500; }
+  button, .btn { font: 500 15px/1 var(--text); min-height: 44px; border-radius: 10px; padding: 0 18px; border-color: var(--line-strong);
+                 transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out); }
+  button:hover:not(:disabled) { background: var(--panel2); }
+  button.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  button.primary:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--btn-hover); }
+  button:active:not(:disabled) { transform: scale(0.97); }
+  .link-btn { min-height: 36px; }
+  .cg-settings button, .cg-seg button, .cg-row button { min-height: 0; }
+  input, select, textarea { font: 400 16px/1.4 var(--text); border-radius: var(--r-control); border-color: var(--line-strong); background: var(--bg); }
+  .code { font: 500 2.2rem/1 var(--display); letter-spacing: .25em; min-height: 64px; }
+  .tabs button { min-height: 40px; }
+  .tabs button[aria-selected="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  .welcome-notify { display: flex; gap: 10px; align-items: flex-start; }
+  .welcome-notify svg { width: 20px; height: 20px; flex: none; color: var(--accent); margin-top: 1px; }
+  footer { font-size: 14px; color: var(--muted); }
+  footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 10px; }
+  footer nav a { color: var(--muted); text-decoration: none; }
+  footer nav a:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Motion: cards rise in when a screen appears, folds open smoothly, badges pop. Nothing with reduced motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    section:not([hidden]) > .card, section:not([hidden]) > .tabs, section:not([hidden]) > .banner:not([hidden]) { animation: rise 520ms var(--ease-out) both; }
+    section:not([hidden]) > :nth-child(2) { animation-delay: 40ms; } section:not([hidden]) > :nth-child(3) { animation-delay: 80ms; }
+    section:not([hidden]) > :nth-child(4) { animation-delay: 120ms; } section:not([hidden]) > :nth-child(5) { animation-delay: 160ms; }
+    section:not([hidden]) > :nth-child(6) { animation-delay: 200ms; } section:not([hidden]) > :nth-child(7) { animation-delay: 240ms; }
+    section:not([hidden]) > :nth-child(8) { animation-delay: 280ms; } section:not([hidden]) > :nth-child(n+9) { animation-delay: 320ms; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    :root { interpolate-size: allow-keywords; }
+    details.fold::details-content { block-size: 0; overflow: clip; transition: block-size 380ms var(--ease-out), content-visibility 380ms allow-discrete; }
+    details.fold[open]::details-content { block-size: auto; }
+    details.fold > summary::after { transition: transform 300ms var(--ease-out), margin 300ms var(--ease-out); }
+    .badge:not(:empty) { animation: pop 360ms var(--ease-out) both; }
+    @keyframes pop { 0% { transform: scale(.6); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: none; } }
+    .request { animation: rise 420ms var(--ease-out) both; }
+    .stat { transition: transform 200ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) { .stat:hover { transform: translateY(-2px); } }
+  }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <img src="logo.png" alt="">
-    <h1>ClassGuard for parents</h1>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15.5 6 9.5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
+</defs></svg>
+<header class="topbar" id="topbar">
+  <div class="in">
+    <a class="brand" href="index.html"><img src="logo.png" alt=""><span>ClassGuard <small>for parents</small></span></a>
+    <a class="icon-btn" href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener" aria-label="ClassGuard Discord server" title="ClassGuard Discord"><svg aria-hidden="true"><use href="#i-discord"/></svg></a>
     <button id="cg-gear" class="cg-gear inline"></button>
-  </header>
+    <a class="support" href="index.html#support">Support</a>
+  </div>
+</header>
+<main>
+  <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">ClassGuard for parents</h1>
 
   <!-- Signed out -->
   <section id="welcome" hidden>
@@ -115,7 +195,7 @@
       <h2>See their week at a glance</h2>
       <p class="sub">Homework done on time, focus time, alerts if protection is turned off, and requests for a break, on your phone.</p>
       <button class="primary" id="google">Sign in with Google</button>
-      <p class="small" id="welcome-notify" style="margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--accent-dim)" hidden></p>
+      <p class="small welcome-notify" style="margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--accent-dim)" hidden><svg aria-hidden="true"><use href="#i-bell"/></svg><span id="welcome-notify"></span></p>
       <p class="muted small" style="margin:14px 0 0">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Use your own Google account, not your student's. You'll see summaries and their homework list; what each task says only if they choose to share it. Never websites or apps.</p>
     </div>
   </section>
@@ -176,7 +256,8 @@
   </section>
 
   <p id="error" class="banner bad" hidden></p>
-  <footer>Parents see summaries and the homework list. What homework says is shared only if the student turns that on. Never websites or apps. <a href="privacy.html#parents">Privacy</a> · <a href="terms.html">Terms</a></footer>
+  <footer>Parents see summaries and the homework list. What homework says is shared only if the student turns that on. Never websites or apps.
+    <nav aria-label="Footer"><a href="index.html">ClassGuard home</a><a href="index.html#support">Support</a><a href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener">Discord</a><a href="privacy.html#parents">Privacy</a><a href="terms.html">Terms</a></nav></footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
@@ -193,6 +274,7 @@
   const when = (iso) => new Date(iso).toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
   const hours = (m) => m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? " " + (m % 60) + "m" : ""}` : `${m}m`;
   let me = null, links = [], current = null;
+  { const bar = $("topbar"), sh = () => bar.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", sh, { passive: true }); sh(); }
 
   $("google").onclick = async () => {
     try { localStorage.setItem("cg.parentReturn", "1"); } catch {}
@@ -237,9 +319,9 @@
   addEventListener("hashchange", () => { if (me && location.hash.includes("child=")) load(); });
   // On the sign-in screen, say how notifications work on this device before they sign in.
   { const w = $("welcome-notify");
-    if (w) { w.hidden = false; w.textContent = iOS && !installed
-      ? "🔔 To get notifications for break requests and alerts on iPhone: tap Share, then Add to Home Screen, and open ClassGuard from your Home Screen. You'll be asked to turn them on after you sign in."
-      : "🔔 After you sign in, you can turn on notifications for break requests and alerts on this device."; } }
+    if (w) { w.parentElement.hidden = false; w.textContent = iOS && !installed
+      ? "To get notifications for break requests and alerts on iPhone: tap Share, then Add to Home Screen, and open ClassGuard from your Home Screen. You'll be asked to turn them on after you sign in."
+      : "After you sign in, you can turn on notifications for break requests and alerts on this device."; } }
   const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
   const deviceLabel = () => { const u = navigator.userAgent;
     const what = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || iOS ? "iPad" : /android/i.test(u) ? "Android phone" : /mac/i.test(u) ? "Mac" : /windows/i.test(u) ? "Windows PC" : "This device";
