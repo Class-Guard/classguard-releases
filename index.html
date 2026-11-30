@@ -21,6 +21,8 @@
   a { color: inherit; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
   [hidden] { display: none !important; }
+  .skip { position: absolute; left: 12px; top: -60px; z-index: 30; background: var(--btn); color: var(--btn-ink); padding: 10px 14px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+  .skip:focus { top: 10px; }
 
   /* Top bar */
   .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
@@ -143,7 +145,7 @@
   .step h3::before { content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; margin-bottom: 14px;
                      background: var(--tint-green); color: var(--accent); font-size: .9rem; font-weight: 700; }
   .step p { margin: 0; color: var(--muted); font-size: .96rem; }
-  kbd { font-family: var(--mono); font-size: .85em; background: var(--soft); color: #eb5757; padding: 1px 5px; border-radius: 4px; }
+  kbd { font-family: var(--mono); font-size: .85em; background: var(--soft); color: #b8322b; padding: 1px 5px; border-radius: 4px; }
   :root[data-theme="dark"] kbd { color: #ff7369; }
 
   /* Parents */
@@ -223,6 +225,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to content</a>
 <nav class="nav" id="nav" aria-label="Main">
   <div class="wrap">
     <a class="brand" href="#top"><img src="logo.png" alt="" width="26" height="26">ClassGuard</a>
@@ -284,7 +287,7 @@
       <article class="tile t-yellow"><span class="icon" aria-hidden="true">📝</span><h3>Homework comes first</h3>
         <p>Unfinished homework keeps games locked: all the time, in school hours, or until a time you pick.</p></article>
       <article class="tile t-pink"><span class="icon" aria-hidden="true">🔒</span><h3>Hard to talk around</h3>
-        <p>Changing the rules, ending focus early or marking work done needs a PIN. VPNs are switched off while locked.</p></article>
+        <p>Changing the rules, ending focus early or marking work done needs a PIN. Common VPN apps are switched off while locked.</p></article>
       <article class="tile wide t-green"><span class="icon" aria-hidden="true">⏱️</span><h3>Focus sessions</h3>
         <p>Lock everything for a few minutes or a few hours, with a countdown. Ending early needs the PIN.</p></article>
       <article class="tile wide t-purple"><span class="icon" aria-hidden="true">💻</span><h3>Mac and PC, in sync</h3>
@@ -371,7 +374,7 @@
   <section aria-labelledby="pricing" id="pricing-section" class="wrap center">
     <p class="eyebrow">💳 Pricing</p>
     <h2 id="pricing">Free to start. Pro when you want more.</h2>
-    <p class="sub">Every new account gets 14 days of Pro free. No card needed.</p>
+    <p class="sub">Every new account can start 14 days of Pro free. No card needed, and it doesn't turn into a subscription by itself.</p>
     <div class="sale" id="sale" hidden><span>🎓 <strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</span></div>
     <div class="plans">
       <article class="plan">
@@ -389,14 +392,14 @@
       <article class="plan pro">
         <h3>ClassGuard Pro</h3>
         <p class="price"><span id="pro-yearly">$39</span> <s id="pro-was" hidden>$39</s><small> a year</small></p>
-        <p class="price-alt">or <span id="pro-monthly">$4.99</span> a month · AUD · cancel anytime</p>
+        <p class="price-alt">or <span id="pro-monthly">$4.99</span> a month · AUD · renews automatically, cancel anytime</p>
         <ul>
           <li><strong>Sync your Mac and PC</strong>: homework, assessments, timetable and focus sessions</li>
           <li><strong>Homework lock</strong>: apps stay locked until homework is done</li>
           <li><strong>Parents</strong>: summaries, alerts and break requests</li>
           <li><strong>Scheduled holidays</strong> and flexible timetables</li>
         </ul>
-        <p class="fine">If you don't upgrade, what you've set up keeps working; you just can't change the Pro settings. Upgrade in ClassGuard → Settings → Account.</p>
+        <p class="fine">The price shown is the full price, with no extra fees. Cancel in ClassGuard → Settings → Account → Manage subscription; Pro keeps working until the end of the period you paid for. If you don't upgrade, what you've set up keeps working; you just can't change the Pro settings. Upgrade in ClassGuard → Settings → Account.</p>
       </article>
     </div>
   </section>
@@ -429,7 +432,9 @@
       <a href="#pricing">Pricing</a>
       <a href="parent.html">For parents</a>
       <a href="privacy.html">Privacy</a>
+      <a href="privacy.html#cookies">Cookies</a>
       <a href="terms.html">Terms</a>
+      <a href="terms.html#pro">Refunds</a>
     </nav>
   </div>
 </footer>
