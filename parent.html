@@ -117,6 +117,12 @@
   <!-- Dashboard -->
   <section id="dash" hidden>
     <div class="tabs" id="students" role="tablist"></div>
+    <div class="card" id="notify-card" hidden>
+      <p class="label">Notifications</p>
+      <p id="notify-text" style="margin:0 0 12px">Get break requests and alerts on this phone, straight away.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="notify-on">Turn on notifications</button><button id="notify-later">Not now</button></div>
+      <p class="muted small" id="notify-status" style="margin:10px 0 0"></p>
+    </div>
     <div id="removed" class="banner warn" hidden></div>
     <div id="stale" class="banner bad" hidden></div>
     <div id="gaps" class="banner warn" hidden></div>
@@ -229,6 +235,28 @@
     await notify("subscribe", { subscription: sub.toJSON(), label: deviceLabel() });
   }
   async function thisEndpoint() { try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); return sub ? sub.endpoint : null; } catch { return null; } }
+  // The "turn on notifications" card at the top of the dashboard, until this device is set up (or "Not now" for a week).
+  async function offerNotifications() {
+    const card = $("notify-card"), text = $("notify-text"), status = $("notify-status"), on = $("notify-on");
+    let later = 0; try { later = Number(localStorage.getItem("cg.notifyLater") || 0); } catch {}
+    if (Date.now() - later < 7 * 86400_000) { card.hidden = true; return; }
+    const here = await thisEndpoint();
+    if (here && "Notification" in window && Notification.permission === "granted") { card.hidden = true; return; }
+    card.hidden = false; status.textContent = "";
+    if (iOS && !installed) {
+      text.textContent = "To get notifications on iPhone or iPad: tap the Share button below (the square with an arrow), choose Add to Home Screen, then open ClassGuard from your Home Screen and turn notifications on there.";
+      on.hidden = true; return;
+    }
+    if (!pushSupported) { text.textContent = "This browser can't show notifications. Open this page in Chrome, Edge, Firefox or Safari."; on.hidden = true; return; }
+    on.hidden = false;
+    on.onclick = async () => {
+      on.disabled = true; status.textContent = "Turning on…";
+      try { await turnOnHere(); status.textContent = "Sending a test…"; await notify("test"); status.textContent = "Done. You should see a test notification now."; setTimeout(() => { card.hidden = true; }, 4000); }
+      catch (e) { status.textContent = e.message; }
+      on.disabled = false;
+    };
+  }
+  $("notify-later").onclick = () => { try { localStorage.setItem("cg.notifyLater", String(Date.now())); } catch {} $("notify-card").hidden = true; };
   cgSettings.addSection("Notifications", (sec, close) => {
     if (!me) { const p = el("p", "muted small", "Sign in to turn on notifications."); p.style.margin = "0"; sec.append(p); return; }
     const status = el("p", "muted small", "Loading…"); status.style.margin = "0 0 8px"; sec.append(status);
@@ -317,6 +345,7 @@
     links = data || [];
     if (!links.length) { show("link"); $("link-back").hidden = true; return; }
     show("dash");
+    offerNotifications();
     const tabs = $("students"); tabs.replaceChildren();
     let last = null; try { last = remember() ? localStorage.getItem("cg.lastChild") : null; } catch {}
     // A tapped notification opens parent.html#child=<id>&request=<id>.
