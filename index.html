@@ -859,11 +859,9 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
       const name = p.sale_name || "Sale";
       document.getElementById("sale-name").textContent = name;
       document.getElementById("sale-pct").textContent = p.sale_percent;
-      const end = new Date(ends), left = ends - now;
-      const when = left < 864e5 && end.getDate() === new Date().getDate() ? "Ends tonight"
-        : "Ends " + end.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
+      const left = ends - now;   // the end date itself is never shown
       window.cgSale = [[`${name}: ${p.sale_percent}% off your first year of Pro`, true], [`Pro for ${money(yearly)} a year, down from ${money(p.yearly_cents)}`],
-                       [when], ["Start with 14 days of Pro free"], [`${name}: ${p.sale_percent}% off Pro`, true], ["Free for Mac and Windows"]];
+                       ["Start with 14 days of Pro free"], [`${name}: ${p.sale_percent}% off Pro`, true], ["Free for Mac and Windows"]];
       // At the end: back to normal straight away, then look again in case the next sale (say, after Christmas) has started.
       if (left < 2147483000) { setTimeout(() => applyPricing(p), left + 1000); setTimeout(loadPricing, left + 75000); }
     } else window.cgSale = null;
