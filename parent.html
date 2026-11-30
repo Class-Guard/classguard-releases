@@ -26,6 +26,23 @@
   h2 { font-size: 1.5rem; margin: 0 0 4px; letter-spacing: -.01em; }
   .sub { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  /* Folding sections: one open at a time, so the page stays short on a phone. */
+  details.fold { padding: 0; }
+  details.fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 16px 18px; border-radius: 16px; -webkit-tap-highlight-color: transparent; user-select: none; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary .label { margin: 0; flex: 1; font-size: .8rem; color: var(--ink); }
+  details.fold > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; margin: 0 4px 3px 0; }
+  details.fold[open] > summary::after { transform: rotate(225deg); margin-bottom: -3px; }
+  details.fold > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  details.fold .fold-body { padding: 0 18px 18px; }
+  .badge { font-size: .74rem; font-weight: 700; padding: 2px 9px; border-radius: 99px; background: var(--panel2); color: var(--muted); }
+  .badge:empty { display: none; }
+  .badge.warn { background: var(--warn-dim); color: var(--warn); } .badge.bad { background: var(--danger-dim); color: var(--danger); } .badge.good { background: var(--accent-dim); color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { details.fold > summary::after { transition: none; } }
+  .hwrow { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+  .hwrow:first-child { border-top: 0; }
+  .hwrow .t { flex: 1; min-width: 0; } .hwrow b { display: block; } .hwrow span.muted { font-size: .85rem; }
+  .hwrow .note { font-size: .88rem; margin-top: 4px; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .label { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 0 0 10px; font-weight: 600; }
   .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .stat { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
@@ -98,7 +115,8 @@
       <h2>See their week at a glance</h2>
       <p class="sub">Homework done on time, focus time, alerts if protection is turned off, and requests for a break, on your phone.</p>
       <button class="primary" id="google">Sign in with Google</button>
-      <p class="muted small" style="margin:14px 0 0">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Use your own Google account, not your student's. Only summaries are shared: never what their homework says, websites or apps.</p>
+      <p class="small" id="welcome-notify" style="margin:14px 0 0;padding:10px 12px;border-radius:10px;background:var(--accent-dim)" hidden></p>
+      <p class="muted small" style="margin:14px 0 0">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Use your own Google account, not your student's. You'll see summaries and their homework list; what each task says only if they choose to share it. Never websites or apps.</p>
     </div>
   </section>
 
@@ -127,11 +145,13 @@
     <div id="stale" class="banner bad" hidden></div>
     <div id="gaps" class="banner warn" hidden></div>
     <div class="card" id="status"></div>
-    <div class="card" id="requests" hidden><p class="label">Requests</p>
+<details class="card fold" id="requests" hidden><summary><span class="label">Requests</span><span class="badge" id="requests-badge"></span></summary><div class="fold-body">
       <p class="muted small" style="margin:0 0 4px">The first time, your child confirms you on each of their computers with their ClassGuard PIN (Settings → Account &amp; devices → Parents). Until then your approvals won't unlock that computer.</p>
-      <div id="request-list"></div></div>
-    <div class="card" id="hw-card">
-      <p class="label">Homework you've set</p>
+      <div id="request-list"></div></div></details>
+    <details class="card fold" id="child-hw"><summary><span class="label">Their homework</span><span class="badge" id="child-hw-badge"></span></summary><div class="fold-body">
+      <div id="child-hw-list"></div>
+      <p class="muted small" id="child-hw-note" style="margin:10px 0 0"></p></div></details>
+    <details class="card fold" id="hw-card"><summary><span class="label">Homework you've set</span><span class="badge" id="hw-card-badge"></span></summary><div class="fold-body">
       <div id="hw-list"></div>
       <form id="hw-form" class="hw-form">
         <div class="hw-fields">
@@ -142,22 +162,21 @@
         <button class="primary" id="hw-add" type="submit">Add homework</button>
         <p class="muted small" style="margin:8px 0 0">It appears in their ClassGuard homework list within a minute, and counts towards the homework lock like any other task.</p>
       </form>
-    </div>
-    <div class="card"><p class="label">This week</p><div class="grid" id="week"></div><p class="muted small" id="week-note" style="margin:12px 0 0"></p></div>
-    <div class="card" id="none-card"><p class="label">Classes marked “No homework” this week</p><div id="none-list"></div>
-      <p class="muted small" style="margin:10px 0 0">After every class, ClassGuard asks for the homework or a “No homework” answer, and keeps distractions locked until it gets one. If a subject shows up here a lot, it's worth checking with them or the teacher.</p></div>
-    <div class="card"><p class="label">Last 4 weeks · homework on time vs late</p><div id="chart"></div></div>
-    <div class="card" id="assess-card"><p class="label">Coming up</p><div id="assess"></div></div>
-    <div class="card"><p class="label">Alerts</p><div id="alerts"></div></div>
-    <div class="card">
-      <p class="label">Your children</p>
+    </div></details>
+    <details class="card fold" id="week-card"><summary><span class="label">This week</span><span class="badge" id="week-card-badge"></span></summary><div class="fold-body"><div class="grid" id="week"></div><p class="muted small" id="week-note" style="margin:12px 0 0"></p></div></details>
+    <details class="card fold" id="none-card"><summary><span class="label">“No homework” this week</span><span class="badge" id="none-card-badge"></span></summary><div class="fold-body"><div id="none-list"></div>
+      <p class="muted small" style="margin:10px 0 0">After every class, ClassGuard asks for the homework or a “No homework” answer, and keeps distractions locked until it gets one. If a subject shows up here a lot, it's worth checking with them or the teacher.</p></div></details>
+    <details class="card fold" id="chart-card"><summary><span class="label">Last 4 weeks</span><span class="badge" id="chart-card-badge"></span></summary><div class="fold-body"><p class="muted small" style="margin:0 0 8px">Homework on time vs late</p><div id="chart"></div></div></details>
+    <details class="card fold" id="assess-card"><summary><span class="label">Coming up</span><span class="badge" id="assess-card-badge"></span></summary><div class="fold-body"><div id="assess"></div></div></details>
+    <details class="card fold" id="alerts-card"><summary><span class="label">Alerts</span><span class="badge" id="alerts-card-badge"></span></summary><div class="fold-body"><div id="alerts"></div></div></details>
+    <details class="card fold" id="children-card"><summary><span class="label">Your children</span><span class="badge" id="children-card-badge"></span></summary><div class="fold-body">
       <button id="add-student">+ Add a child</button>
       <button class="danger" id="unlink" style="margin-left:6px">Stop seeing this child</button>
-    </div>
+    </div></details>
   </section>
 
   <p id="error" class="banner bad" hidden></p>
-  <footer>Parents see summaries, never a student's own homework notes, websites or apps. <a href="privacy.html#parents">Privacy</a> · <a href="terms.html">Terms</a></footer>
+  <footer>Parents see summaries and the homework list. What homework says is shared only if the student turns that on. Never websites or apps. <a href="privacy.html#parents">Privacy</a> · <a href="terms.html">Terms</a></footer>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
@@ -216,6 +235,11 @@
   const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   addEventListener("hashchange", () => { if (me && location.hash.includes("child=")) load(); });
+  // On the sign-in screen, say how notifications work on this device before they sign in.
+  { const w = $("welcome-notify");
+    if (w) { w.hidden = false; w.textContent = iOS && !installed
+      ? "🔔 To get notifications for break requests and alerts on iPhone: tap Share, then Add to Home Screen, and open ClassGuard from your Home Screen. You'll be asked to turn them on after you sign in."
+      : "🔔 After you sign in, you can turn on notifications for break requests and alerts on this device."; } }
   const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
   const deviceLabel = () => { const u = navigator.userAgent;
     const what = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || iOS ? "iPad" : /android/i.test(u) ? "Android phone" : /mac/i.test(u) ? "Mac" : /windows/i.test(u) ? "Windows PC" : "This device";
@@ -238,11 +262,16 @@
   // The "turn on notifications" card at the top of the dashboard, until this device is set up (or "Not now" for a week).
   async function offerNotifications() {
     const card = $("notify-card"), text = $("notify-text"), status = $("notify-status"), on = $("notify-on");
-    let later = 0; try { later = Number(localStorage.getItem("cg.notifyLater") || 0); } catch {}
-    if (Date.now() - later < 7 * 86400_000) { card.hidden = true; return; }
+    let later = 0, askedHere = true;
+    try { later = Number(localStorage.getItem("cg.notifyLater") || 0); askedHere = localStorage.getItem(installed ? "cg.notifyAskedApp" : "cg.notifyAsked") === "1"; } catch {}
+    // Always ask the first time after signing in, and again the first time it's opened from the Home Screen
+    // (a "Not now" in Safari doesn't count there: that's where iPhone notifications actually work).
+    if (askedHere) { if (Date.now() - later < 7 * 86400_000) { card.hidden = true; return; } }
+    try { localStorage.setItem(installed ? "cg.notifyAskedApp" : "cg.notifyAsked", "1"); } catch {}
     const here = await thisEndpoint();
     if (here && "Notification" in window && Notification.permission === "granted") { card.hidden = true; return; }
     card.hidden = false; status.textContent = "";
+    if (!askedHere) { scrollTo(0, 0); haptic(); }
     if (iOS && !installed) {
       text.textContent = "To get notifications on iPhone or iPad: tap the Share button below (the square with an arrow), choose Add to Home Screen, then open ClassGuard from your Home Screen and turn notifications on there.";
       on.hidden = true; return;
@@ -363,21 +392,67 @@
     await render(current);
   }
 
+  // ---- Folding sections: start folded; opening one folds the others ----
+  // Haptics: a light tap on Android (vibrate) and on iPhone (iOS 17.4+ gives a tick when a "switch" checkbox changes).
+  const hapticSwitch = (() => { const l = document.createElement("label"); l.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden";
+    l.setAttribute("aria-hidden", "true"); const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; l.append(i); document.body.append(l); return l; })();
+  const haptic = (ms = 10) => { try { if (navigator.vibrate) navigator.vibrate(ms); else hapticSwitch.click(); } catch {} };
+  window.cgHaptic = haptic;
+  const folds = () => [...document.querySelectorAll("details.fold")];
+  folds().forEach((d) => d.addEventListener("toggle", () => {
+    if (!d.open) return;
+    haptic();
+    for (const other of folds()) if (other !== d && other.open) other.open = false;
+    // Keep the opened section's heading in view (the one above may have just folded).
+    requestAnimationFrame(() => { const top = d.getBoundingClientRect().top; if (top < 0 || top > innerHeight * 0.6) d.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
+  }));
+  const openFold = (id) => { const d = $(id); if (d && !d.open) d.open = true; };
+  const setBadge = (id, text, kind = "") => { const b = $(id + "-badge"); if (!b) return; b.textContent = text; b.className = "badge" + (kind && text ? " " + kind : ""); };
+  document.addEventListener("click", (e) => { if (e.target.closest("button.primary, button.danger, .tabs button")) haptic(e.target.closest("button.danger") ? 20 : 10); });
+
+  // Their homework (shared_homework: the student's apps send the list; notes only if the student shares them).
+  function renderChildHomework(name, items) {
+    const list = $("child-hw-list"); list.replaceChildren();
+    const note = $("child-hw-note");
+    if (items === null) { list.append(el("p", "muted small", "Their homework list isn't available yet. It appears once their ClassGuard is updated.")); setBadge("child-hw", ""); note.textContent = ""; return; }
+    const now = Date.now(), open = items.filter((h) => !h.done_at), done = items.filter((h) => h.done_at).sort((a, b) => new Date(b.done_at) - new Date(a.done_at));
+    const overdue = open.filter((h) => h.due_at && new Date(h.due_at) < now).length;
+    setBadge("child-hw", open.length ? (overdue ? `${overdue} overdue` : `${open.length} to do`) : (done.length ? "All done" : ""), overdue ? "bad" : open.length ? "warn" : "good");
+    if (!items.length) list.append(el("p", "muted small", `${name} has no homework recorded right now.`));
+    const row = (h) => {
+      const r = el("div", "hwrow"), t = el("div", "t");
+      t.append(el("b", null, h.subject || "Homework"));
+      let status, cls;
+      if (h.done_at) { const late = h.due_at && new Date(h.done_at) > new Date(h.due_at); status = `Done ${when(h.done_at)}${late ? " · late" : ""}`; cls = late ? "pill warn" : "pill"; }
+      else if (h.due_at && new Date(h.due_at) < now) { status = `Overdue · was due ${when(h.due_at)}`; cls = "pill bad"; }
+      else { status = h.due_at ? `Due ${when(h.due_at)}` : "No due date"; cls = "pill"; }
+      t.append(el("span", "muted", status));
+      if (h.note) t.append(el("div", "note", h.note));
+      r.append(t, el("span", cls, h.done_at ? (cls.includes("warn") ? "Late" : "Done") : cls.includes("bad") ? "Overdue" : "To do"));
+      return r;
+    };
+    if (open.length) { list.append(el("p", "label", "To do")); open.forEach((h) => list.append(row(h))); }
+    if (done.length) { const lab = el("p", "label", "Done in the last 2 weeks"); lab.style.marginTop = "14px"; list.append(lab); done.slice(0, 30).forEach((h) => list.append(row(h))); }
+    note.textContent = items.some((h) => h.note) ? `${name} shares what each task says.` : `${name} shares the subject and due date only. What each task says stays private unless they turn on “Share homework details” in ClassGuard.`;
+  }
+
   async function render(link) {
     const sid = link.student_id, name = nameOf(link);
     $("removed").hidden = !link.removed_at;
     if (link.removed_at) { $("removed").textContent = `${name} removed you as a parent on ${when(link.removed_at)}. Ask them for a new code to see reports again.`; }
     const since = new Date(); since.setDate(since.getDate() - 34);
-    const [sum, ev, req, hw, seqs] = await Promise.all([
+    const [sum, ev, req, hw, seqs, shared] = await Promise.all([
       sb.from("daily_summaries").select("*").eq("student_id", sid).gte("day", day(since)).order("day"),
       sb.from("student_events").select("*").eq("student_id", sid).order("at", { ascending: false }).limit(30),
       sb.from("unlock_requests").select("*").eq("student_id", sid).order("created_at", { ascending: false }).limit(10),
       sb.from("parent_homework").select("*").eq("student_id", sid).order("created_at", { ascending: false }).limit(30),
       sb.from("student_events").select("device_id,seq").eq("student_id", sid).not("seq", "is", null).limit(1000),
+      sb.from("shared_homework").select("*").eq("student_id", sid).order("due_at", { ascending: true, nullsFirst: false }).limit(200),
     ]);
     if (sum.error || ev.error || req.error) return fail("Couldn't load reports. Pull down to refresh.");
     const rows = sum.data || [], events = ev.data || [], requests = req.data || [];
     renderHomework(link, hw.error ? [] : hw.data || []);
+    renderChildHomework(name, shared.error ? null : shared.data || []);
 
     // One row per day: the computers share homework (take the highest), minutes per computer (take the highest).
     const byDay = {};
@@ -481,6 +556,8 @@
     const names = { protection_gap: ["Protection was off", "bad"], quit: ["ClassGuard was quit", "warn"], removed: ["ClassGuard was being removed", "bad"],
                     holiday_on: ["Holiday Mode turned on", "warn"], pin_lockout: ["Wrong PIN, five times", "bad"], parent_removed: ["A parent was removed", "warn"],
                     pin_reset: ["PIN reset by ClassGuard support", "bad"], admin_account: ["Their computer account is an administrator", "warn"] };
+    const recentAlerts = events.filter((e) => Date.now() - new Date(e.at) < 7 * 86400_000);
+    setBadge("alerts-card", recentAlerts.length ? `${recentAlerts.length} this week` : "", recentAlerts.some((e) => (names[e.kind] || [])[1] === "bad") ? "bad" : "warn");
     const al = $("alerts"); al.replaceChildren();
     if (!events.length) al.append(el("p", "muted small", "Nothing to report. 👍"));
     for (const e of events) {
@@ -491,6 +568,8 @@
 
     // Requests
     const rl = $("request-list"); rl.replaceChildren(); $("requests").hidden = !requests.length;
+    const waiting = requests.filter((q) => q.status === "pending").length;
+    setBadge("requests", waiting ? `${waiting} waiting` : "", "warn");
     for (const q of requests) {
       const box = el("div", "request");
       const what = q.kind === "break" ? `A ${q.minutes}-minute break` : `Holiday Mode until ${when(q.until)}`;
@@ -536,6 +615,7 @@
     }
     const tapped = new URLSearchParams(location.hash.slice(1)).get("request");
     if (tapped && $("request-" + tapped)) {
+      openFold("requests");
       const b = $("request-" + tapped); b.style.outline = "2px solid var(--accent)"; b.scrollIntoView({ block: "center" });
       history.replaceState(null, "", location.pathname + location.search);
     }
