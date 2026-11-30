@@ -67,10 +67,10 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
 
   /* Nav: fixed, opaque, one hairline. */
   .nav { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
-  .nav .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
+  .nav .wrap { display: flex; align-items: center; gap: 36px; height: 64px; }
   .brand { display: flex; align-items: center; gap: 10px; font: 500 18px/1 var(--display); color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
   .brand img { width: 28px; height: 28px; border-radius: 7px; }
-  .nav-links { display: flex; gap: 24px; margin-right: auto; }
+  .nav-links { display: flex; gap: 28px; margin-right: auto; }
   .nav-links a { color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; padding: 8px 0; }
   .nav-links a:hover { color: var(--ink); }
   .nav .cg-gear.inline { width: 40px; height: 40px; padding: 0; border-radius: var(--r-control); border-color: transparent; background: transparent; }
@@ -303,20 +303,29 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
   @media (hover: hover) and (pointer: fine) { .nav-links a, footer a { transition: color 150ms ease; } }
   @media (prefers-contrast: more) { :root { --line: var(--line-strong); } }
   /* Nav tools: Discord, settings, Support, Download. */
-  .nav .tools { display: flex; align-items: center; gap: 6px; }
+  .nav .tools { display: flex; align-items: center; gap: 8px; }
+  .nav .btn.small { margin-left: 4px; }
+  .nav-support { display: none; color: var(--ink); text-decoration: none; font: 500 15px var(--text); padding: 10px 8px; }
+  .nav-support:hover { color: var(--accent); }
+  .acct-btn svg { display: none; }
+  footer .foot-left { display: inline-flex; align-items: center; gap: 12px; }
+  footer .cg-gear.inline { width: 32px; height: 32px; border: 0; border-radius: var(--r-control); background: transparent; color: var(--muted); box-shadow: none; padding: 0; }
+  footer .cg-gear.inline:hover { background: var(--panel2); color: var(--ink); }
+  footer .cg-gear svg { width: 18px; height: 18px; }
   .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-control); color: var(--muted); transition: background-color 150ms ease, color 150ms ease; }
   .icon-btn:hover { background: var(--panel2); color: var(--ink); }
   .icon-btn svg { width: 22px; height: 22px; }
   .nav { transition: box-shadow 200ms ease; }
   .nav.scrolled { box-shadow: 0 1px 16px var(--shadow); }
-  @media (max-width: 480px) { .brand span { display: none; } .nav .tools { gap: 2px; } .nav .btn.small { padding: 0 12px; } }
-  @media (max-width: 400px) { .nav .btn.primary.small { display: none; } }
+  @media (max-width: 760px) { .nav-support { display: block; } .acct-btn svg { display: block; } .nav .tools { gap: 2px; } }
+  @media (max-width: 560px) { .nav .btn.primary.small { display: none; } }
+  @media (max-width: 360px) { .brand span { display: none; } }
 
   /* The moving banner under the nav. Pauses on hover; still (and simply cut off) with reduced motion. */
   .ticker { background: var(--btn); color: var(--btn-ink); overflow: hidden; user-select: none; }
   .ticker-track { display: flex; width: max-content; }
   .ticker-list { display: flex; flex: none; list-style: none; margin: 0; padding: 0; }
-  .ticker li { display: flex; align-items: center; white-space: nowrap; padding: 11px 0; font: 500 13px/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ticker li { display: flex; align-items: center; white-space: nowrap; padding: 7px 0; font: 500 12px/1.2 var(--text); letter-spacing: 0.08em; text-transform: uppercase; }
   .ticker li::after { content: ""; width: 5px; height: 5px; margin: 0 26px; border-radius: 50%; background: currentColor; opacity: .55; }
   .ticker li.hot { font-weight: 500; }
   .ticker li.hot::before { content: ""; width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: currentColor; }
@@ -330,7 +339,7 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
 
   /* Account: sign in, get Pro, manage the subscription. */
   .acct-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; height: 40px; padding: 0 10px; border: 0; background: transparent; cursor: pointer;
-              border-radius: var(--r-control); color: var(--muted); font: 500 15px var(--text); transition: background-color 150ms ease, color 150ms ease; }
+              border-radius: var(--r-control); color: var(--ink); font: 500 15px var(--text); transition: background-color 150ms ease, color 150ms ease; }
   .acct-btn:hover { background: var(--panel2); color: var(--ink); }
   .acct-btn svg { width: 22px; height: 22px; }
   .acct-btn .who { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: var(--btn-ink); font: 500 13px var(--text); }
@@ -482,13 +491,12 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
   <div class="wrap">
     <a class="brand" href="#main" aria-label="ClassGuard home"><img src="logo.png" alt="" width="28" height="28"><span>ClassGuard</span></a>
     <div class="nav-links">
-      <a href="#how">How it works</a><a href="#parents">Parents</a><a href="#pricing">Pricing</a><a href="#help">Help</a>
+      <a href="#how">How it works</a><a href="#parents">Parents</a><a href="#pricing">Pricing</a><a href="#support">Support</a>
     </div>
     <div class="tools">
-      <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-user"/></svg><span id="acct-label">Sign in</span></button>
+      <a class="nav-support" href="#support">Support</a>
       <a class="icon-btn" href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener" aria-label="ClassGuard Discord server" title="ClassGuard Discord"><svg aria-hidden="true"><use href="#i-discord"/></svg></a>
-      <button id="cg-gear" class="cg-gear inline"></button>
-      <a class="btn small" href="#support">Support</a>
+      <button type="button" class="acct-btn" id="acct-btn" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-user"/></svg><span id="acct-label">Sign in</span></button>
       <a class="btn primary small" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a>
     </div>
   </div>
@@ -802,7 +810,7 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
 
 <footer>
   <div class="wrap">
-    <span>© 2026 ClassGuard</span>
+    <span class="foot-left">© 2026 ClassGuard <button id="cg-gear" class="cg-gear inline"></button></span>
     <nav aria-label="Footer">
       <a href="privacy.html">Privacy</a>
       <a href="privacy.html#cookies">Cookies</a>
@@ -834,7 +842,8 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   const names = { win: "Windows", mac: "Mac" };
 
   // Live pricing and the current sale, from ClassGuard's public pricing table. While a sale runs, the banner is about
-  // the sale; when it ends (even with the page open), prices and the banner go back to normal by themselves.
+  // the sale; when it ends (even with the page open), prices and the banner go back to normal by themselves, and pick up
+  // the next scheduled sale (the server switches Christmas sale → Back to school on 27 December).
   const money = (c) => c % 100 === 0 ? "$" + c / 100 : "$" + (c / 100).toFixed(2);
   const applyPricing = (p) => {
     const now = Date.now(), ends = p.sale_ends_at ? Date.parse(p.sale_ends_at) : 0;
@@ -855,12 +864,16 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
         : "Ends " + end.toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" });
       window.cgSale = [[`${name}: ${p.sale_percent}% off your first year of Pro`, true], [`Pro for ${money(yearly)} a year, down from ${money(p.yearly_cents)}`],
                        [when], ["Start with 14 days of Pro free"], [`${name}: ${p.sale_percent}% off Pro`, true], ["Free for Mac and Windows"]];
-      if (left < 2147483000) setTimeout(() => applyPricing(p), left + 1000);
+      // At the end: back to normal straight away, then look again in case the next sale (say, after Christmas) has started.
+      if (left < 2147483000) { setTimeout(() => applyPricing(p), left + 1000); setTimeout(loadPricing, left + 75000); }
     } else window.cgSale = null;
     if (window.cgTicker) window.cgTicker();
   };
-  fetch("https://lygaythvmuqscdfpjnfk.supabase.co/rest/v1/pricing?id=eq.pro&select=*", { headers: { apikey: "sb_publishable_lb8X5WE6tg63BF6RMEL_Gw_JoV-UsNj" } })
-    .then((r) => r.ok ? r.json() : []).then(([p]) => { if (p) applyPricing(p); }).catch(() => {});
+  function loadPricing() {
+    fetch("https://lygaythvmuqscdfpjnfk.supabase.co/rest/v1/pricing?id=eq.pro&select=*", { headers: { apikey: "sb_publishable_lb8X5WE6tg63BF6RMEL_Gw_JoV-UsNj" } })
+      .then((r) => r.ok ? r.json() : []).then(([p]) => { if (p) applyPricing(p); }).catch(() => {});
+  }
+  loadPricing();
 
   // Which computer is this? Prefer the modern hint, fall back to the user agent.
   const platform = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "").toLowerCase();
