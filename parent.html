@@ -12,6 +12,7 @@
 <script src="theme.js"></script>
 
 <link rel="apple-touch-icon" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -203,6 +204,71 @@
     };
     d.append(dt, del); sec.append(d);
   });
+  // ---- Notifications on this phone (functions/notify-settings, Site/sw.js) ----
+  const pushSupported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  addEventListener("hashchange", () => { if (me && location.hash.includes("child=")) load(); });
+  const fromB64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+  const deviceLabel = () => { const u = navigator.userAgent;
+    const what = /iphone/i.test(u) ? "iPhone" : /ipad/i.test(u) || iOS ? "iPad" : /android/i.test(u) ? "Android phone" : /mac/i.test(u) ? "Mac" : /windows/i.test(u) ? "Windows PC" : "This device";
+    const app = /edg\//i.test(u) ? "Edge" : /firefox/i.test(u) ? "Firefox" : /chrome|crios/i.test(u) ? "Chrome" : /safari/i.test(u) ? "Safari" : "browser";
+    return installed ? what : `${what} · ${app}`; };
+  const notify = async (action, extra = {}) => { const { data, error } = await sb.functions.invoke("notify-settings", { body: { action, ...extra } });
+    if (error) { let msg = "Couldn't reach ClassGuard. Try again."; try { msg = (await error.context.json()).error || msg; } catch {} throw new Error(msg); } return data; };
+  async function turnOnHere() {
+    if (iOS && !installed) throw new Error("On iPhone and iPad, first add this page to your Home Screen: tap Share, then Add to Home Screen. Open ClassGuard from the Home Screen and turn notifications on there.");
+    if (!pushSupported) throw new Error("This browser can't show notifications. Try Chrome, Edge, Firefox or Safari.");
+    // Ask first, straight from the tap: Safari only shows the prompt for a direct user action.
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") throw new Error("Notifications are blocked for this page. Allow them in the browser or phone settings, then try again.");
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    const key = (await (await fetch("push-key.txt", { cache: "no-store" })).text()).trim();
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64u(key) });
+    await notify("subscribe", { subscription: sub.toJSON(), label: deviceLabel() });
+  }
+  async function thisEndpoint() { try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); return sub ? sub.endpoint : null; } catch { return null; } }
+  cgSettings.addSection("Notifications", (sec, close) => {
+    if (!me) { const p = el("p", "muted small", "Sign in to turn on notifications."); p.style.margin = "0"; sec.append(p); return; }
+    const status = el("p", "muted small", "Loading…"); status.style.margin = "0 0 8px"; sec.append(status);
+    (async () => {
+      let info; try { info = await notify("get"); } catch (e) { status.textContent = e.message; return; }
+      status.remove();
+      if (!info.push) { sec.append(el("p", "muted small", "Phone notifications are being set up. Check back soon.")); }
+      const here = await thisEndpoint(), onHere = !!here && info.devices.some((d) => d.endpoint === here);
+      // This phone
+      const r = el("div", "cg-row"); const t = el("div", "grow"); t.append(document.createTextNode(onHere ? "On for this device" : "Notifications on this device"));
+      t.append(el("small", null, onHere ? "You'll get break requests and alerts here." : iOS && !installed ? "Add to Home Screen first (Share → Add to Home Screen)." : "Get break requests and alerts straight away."));
+      const btn = el("button", onHere ? null : "primary", onHere ? "Send a test" : "Turn on");
+      btn.disabled = !info.push;
+      btn.onclick = async () => {
+        btn.disabled = true;
+        try { if (onHere) { await notify("test"); btn.textContent = "Sent"; } else { await turnOnHere(); close(); cgSettings.open(); } }
+        catch (e) { alert(e.message); btn.disabled = false; }
+      };
+      r.append(t, btn); sec.append(r);
+      // What to send
+      const sw = (key, label, small) => {
+        const row = el("div", "cg-row"); const tt = el("div", "grow"); tt.append(document.createTextNode(label)); if (small) tt.append(el("small", null, small));
+        const wrap = el("label", "cg-switch"); const input = el("input"); input.type = "checkbox"; input.checked = !!info.prefs[key]; input.setAttribute("aria-label", label);
+        input.onchange = async () => { input.disabled = true; try { info.prefs = (await notify("prefs", { prefs: { [key]: input.checked } })).prefs; } catch (e) { input.checked = !input.checked; alert(e.message); } input.disabled = false; };
+        wrap.append(input, el("span")); row.append(tt, wrap); sec.append(row);
+      };
+      sw("requests", "Break and holiday requests", "When a child asks for time");
+      sw("alerts", "Protection alerts", "Protection off, ClassGuard quit or removed, wrong PIN, a parent removed");
+      sw("holiday", "Holiday Mode and PIN resets");
+      sw("stale", "Hasn't checked in", "A computer quiet for 2 days");
+      if (info.email) sw("email", "Email me too", me.email ? "To " + me.email : null);
+      // Devices
+      for (const d of info.devices) {
+        const row = el("div", "cg-row"); const tt = el("div", "grow"); tt.append(document.createTextNode(d.label || "A device"));
+        tt.append(el("small", null, (d.endpoint === here ? "This device · " : "") + "added " + new Date(d.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })));
+        const rm = el("button", "danger", "Remove"); rm.onclick = async () => { rm.disabled = true; try { await notify("unsubscribe", { id: d.id }); if (d.endpoint === here) { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); await sub?.unsubscribe(); } close(); cgSettings.open(); } catch (e) { alert(e.message); rm.disabled = false; } };
+        row.append(tt, rm); sec.append(row);
+      }
+    })();
+  });
   cgSettings.addSection("Your children", (sec, close) => {
     if (!me || !links.length) { const p = el("p", "muted small", "No children linked yet."); p.style.margin = "0 0 8px"; sec.append(p); }
     for (const l of links) {
@@ -253,7 +319,12 @@
     show("dash");
     const tabs = $("students"); tabs.replaceChildren();
     let last = null; try { last = remember() ? localStorage.getItem("cg.lastChild") : null; } catch {}
+    // A tapped notification opens parent.html#child=<id>&request=<id>.
+    const wanted = new URLSearchParams(location.hash.slice(1)).get("child");
+    if (wanted && links.find((l) => l.student_id === wanted)) current = links.find((l) => l.student_id === wanted);
     if (!current || !links.find((l) => l.student_id === current.student_id)) current = links.find((l) => l.student_email === preferEmail) || links.find((l) => l.student_id === last) || links[0];
+    // Notifications use the names given here (the service worker can't read this page's storage).
+    try { const map = Object.fromEntries(links.map((l) => [l.student_id, nameOf(l)])); caches.open("cg-names").then((c) => c.put("names", new Response(JSON.stringify(map)))).catch(() => {}); } catch {}
     try { localStorage.setItem("cg.lastChild", current.student_id); } catch {}
     for (const l of links) {
       const b = el("button", null, nameOf(l)); b.setAttribute("role", "tab"); b.setAttribute("aria-selected", l === current);
@@ -431,7 +502,13 @@
         if (q.status === "approved" && q.approved_until) box.append(el("p", "muted small", `Unlocked until ${when(q.approved_until)}.`));
         if (q.note) box.append(el("div", "note", `Your note: “${q.note}”`));
       }
+      box.id = "request-" + q.id;
       rl.append(box);
+    }
+    const tapped = new URLSearchParams(location.hash.slice(1)).get("request");
+    if (tapped && $("request-" + tapped)) {
+      const b = $("request-" + tapped); b.style.outline = "2px solid var(--accent)"; b.scrollIntoView({ block: "center" });
+      history.replaceState(null, "", location.pathname + location.search);
     }
   }
 
