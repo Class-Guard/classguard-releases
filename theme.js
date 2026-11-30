@@ -9,7 +9,7 @@
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement("meta"); meta.name = "theme-color"; document.head.append(meta); }
-    meta.content = dark ? "#0d1411" : "#f6f7f2";
+    meta.content = dark ? "#191919" : "#ffffff";
   };
   apply();
   media.addEventListener("change", () => { if (choice() === "system") apply(); });
