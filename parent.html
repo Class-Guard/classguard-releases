@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<script>if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) document.documentElement.classList.add("festive");</script>
 
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -146,6 +147,23 @@
   .code { font: 500 2.2rem/1 var(--display); letter-spacing: .25em; min-height: 64px; }
   .tabs button { min-height: 40px; }
   .tabs button[aria-selected="true"] { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  /* Google's own sign-in button style: white with a grey outline and the coloured G (dark: near-black). */
+  button.gsi { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #1f1f1f; border: 1px solid #747775; padding: 0 18px 0 14px; }
+  button.gsi:hover:not(:disabled) { background: #f8faff; }
+  :root[data-theme="dark"] button.gsi { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+  :root[data-theme="dark"] button.gsi:hover:not(:disabled) { background: #1f1f21; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.gsi { background: #131314; color: #e3e3e3; border-color: #8e918f; } }
+  .g-mark { width: 20px; height: 20px; flex: none; }
+  /* Buy Pro for the child: a clear, coloured card and button (Christmas red in December). */
+  .pro-card { border: 2px solid var(--btn); background: color-mix(in srgb, var(--btn) 7%, var(--panel)); }
+  .pro-card h3 { margin: 0 0 6px; font-size: 1.35rem; }
+  .pro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 14px; }
+  button.buy { min-height: 52px; padding: 0 24px; font-size: 17px; background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  button.buy:hover:not(:disabled) { background: var(--btn-hover); border-color: var(--btn-hover); }
+  .festive .pro-card { border-color: #b3261e; background: color-mix(in srgb, #b3261e 6%, var(--panel)); }
+  .festive button.buy, .festive button.buy:hover:not(:disabled) { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .pro-price:not(:empty)::before { content: " · "; }
+  .banner.good { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
   .welcome-notify { display: flex; gap: 10px; align-items: flex-start; }
   .welcome-notify svg { width: 20px; height: 20px; flex: none; color: var(--accent); margin-top: 1px; }
   footer { font-size: 14px; color: var(--muted); }
@@ -194,7 +212,7 @@
     <div class="card">
       <h2>See their week at a glance</h2>
       <p class="sub">Homework done on time, focus time, alerts if protection is turned off, and requests for a break, on your phone.</p>
-      <button class="primary" id="google">Sign in with Google</button>
+      <button class="gsi" id="google"><svg class="g-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.36-.18-2.02H12v3.83h5.4a4.6 4.6 0 0 1-2 3.03v2.5h3.23c1.9-1.75 2.97-4.32 2.97-7.34Z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.62-2.43l-3.23-2.5c-.9.6-2.04.95-3.39.95-2.6 0-4.8-1.76-5.6-4.12H3.07v2.58A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.52H3.07a10 10 0 0 0 0 8.96L6.4 13.9Z"/><path fill="#EA4335" d="M12 5.98c1.47 0 2.79.5 3.83 1.5l2.87-2.87A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.93 5.52L6.4 10.1C7.2 7.74 9.4 5.98 12 5.98Z"/></svg>Sign in with Google</button>
       <p class="small welcome-notify" style="margin:16px 0 0;padding:12px 14px;border-radius:10px;background:var(--accent-dim)" hidden><svg aria-hidden="true"><use href="#i-bell"/></svg><span id="welcome-notify"></span></p>
       <p class="muted small" style="margin:14px 0 0">By signing in you agree to the <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>. Use your own Google account, not your student's. You'll see summaries and their homework list; what each task says only if they choose to share it. Never websites or apps.</p>
     </div>
@@ -225,6 +243,14 @@
     <div id="stale" class="banner bad" hidden></div>
     <div id="gaps" class="banner warn" hidden></div>
     <div class="card" id="status"></div>
+    <p class="banner good" id="bought" hidden></p>
+    <div class="card pro-card" id="pro-card" hidden>
+      <h3 id="pro-title">Get ClassGuard Pro</h3>
+      <p class="muted small" id="pro-text"></p>
+      <div class="pro-actions"><button class="buy" id="pro-yearly">Buy now<span class="pro-price" data-price="yearly"></span></button><button class="link-btn" id="pro-monthly">or pay monthly<span class="pro-price" data-price="monthly"></span></button></div>
+      <p class="muted small" style="margin:10px 0 0">You pay on Stripe's secure page; Pro goes on their account and reaches their computers by itself. Receipts come to you.</p>
+      <p class="bad small" id="pro-err" role="alert" style="margin:10px 0 0" hidden></p>
+    </div>
 <details class="card fold" id="requests" hidden><summary><span class="label">Requests</span><span class="badge" id="requests-badge"></span></summary><div class="fold-body">
       <p class="muted small" style="margin:0 0 4px">The first time, your child confirms you on each of their computers with their ClassGuard PIN (Settings → Account &amp; devices → Parents). Until then your approvals won't unlock that computer.</p>
       <div id="request-list"></div></div></details>
@@ -522,8 +548,49 @@
     note.textContent = items.some((h) => h.note) ? `${name} shares what each task says.` : `${name} shares the subject and due date only. What each task says stays private unless they turn on “Share homework details” in ClassGuard.`;
   }
 
+  // ---- Buy Pro for this child (functions/checkout with student; cg_child_plan says whether it would help) ----
+  const money = (c) => c % 100 === 0 ? "$" + c / 100 : "$" + (c / 100).toFixed(2);
+  let pricing = null;
+  sb.from("pricing").select("*").eq("id", "pro").maybeSingle().then(({ data: p }) => {
+    if (!p) return; pricing = p;
+    const sale = p.sale_percent && p.sale_ends_at && Date.parse(p.sale_ends_at) > Date.now() && (p.sale_applies_to === "yearly" || p.sale_applies_to === "both");
+    document.querySelectorAll('#pro-card [data-price="yearly"]').forEach((e) => { e.textContent = money(sale ? Math.round(p.yearly_cents * (100 - p.sale_percent) / 100) : p.yearly_cents) + " a year" + (sale ? `, ${p.sale_percent}% off` : ""); });
+    document.querySelectorAll('#pro-card [data-price="monthly"]').forEach((e) => { e.textContent = money(p.monthly_cents) + " a month"; });
+  });
+  async function renderPro(link) {
+    const card = $("pro-card"), name = nameOf(link); card.hidden = true; $("pro-err").hidden = true;
+    if (link.removed_at) return;
+    const { data: plan } = await sb.rpc("cg_child_plan", { student: link.student_id });
+    if (!plan || current !== link) return;
+    const day = (v) => new Date(v).toLocaleDateString("en-AU", { day: "numeric", month: "long" });
+    if (plan.plan === "active" || plan.plan === "early_access") return;   // already paid for (or early access)
+    if (plan.plan === "trial" && plan.pro) {
+      $("pro-title").textContent = `Keep ClassGuard Pro going for ${name}`;
+      $("pro-text").textContent = `${name}'s free trial ends on ${day(plan.trial_ends_at)}. Buy Pro to keep the homework lock, break requests and the parent features on this page after that.`;
+    } else {
+      $("pro-title").textContent = `Get ClassGuard Pro for ${name}`;
+      $("pro-text").textContent = `${name} is on the free plan. Pro adds the homework lock, break requests and the parent features on this page.`;
+    }
+    card.hidden = false;
+  }
+  const buyFor = async (interval, btn) => {
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = "Opening Stripe…"; $("pro-err").hidden = true;
+    try {
+      const { data, error } = await sb.functions.invoke("checkout", { body: { interval, student: current.student_id } });
+      if (error) { let msg = "Couldn't start checkout. Try again in a minute."; try { msg = (await error.context.json()).error || msg; } catch {} throw new Error(msg); }
+      location.href = data.url;
+    } catch (e) { $("pro-err").textContent = e.message; $("pro-err").hidden = false; btn.disabled = false; btn.innerHTML = label; }
+  };
+  $("pro-yearly").onclick = (e) => buyFor("yearly", e.currentTarget);
+  $("pro-monthly").onclick = (e) => buyFor("monthly", e.currentTarget);
+
   async function render(link) {
     const sid = link.student_id, name = nameOf(link);
+    renderPro(link);
+    if (/[?&]bought=1/.test(location.search)) {
+      $("bought").textContent = `Thank you! ClassGuard Pro is on its way to ${name}'s account. Their computers pick it up by themselves within a few minutes.`;
+      $("bought").hidden = false; history.replaceState(null, "", location.pathname + location.hash);
+    }
     $("removed").hidden = !link.removed_at;
     if (link.removed_at) { $("removed").textContent = `${name} removed you as a parent on ${when(link.removed_at)}. Ask them for a new code to see reports again.`; }
     const since = new Date(); since.setDate(since.getDate() - 34);
