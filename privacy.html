@@ -32,7 +32,7 @@
 <main>
   <a class="back" href="./">← ClassGuard</a> <a class="back" href="terms.html" style="margin-left:14px">Terms of service →</a>
   <h1>Privacy</h1>
-  <p>Last updated 28 November 2026.</p>
+  <p>Last updated 30 November 2026.</p>
   <nav class="toc" aria-label="On this page">
     <a href="#short">Short version</a><a href="#computers">On your computers</a><a href="#account">Your account</a><a href="#parents">Parents</a>
     <a href="#for-parents">If you're a parent</a><a href="#payments">Payments</a><a href="#services">Services we use</a><a href="#updates">Updates and website</a>
@@ -47,6 +47,7 @@
   <h2 id="computers">On your computers</h2>
   <ul>
     <li><strong>Kept on the computer:</strong> homework and its notes, your timetable and holidays, assessments, blocked websites and apps, focus sessions, your PIN (stored only as a salted hash), minutes distractions were locked or you were focusing (the last 14 days), and the last 50 alerts. Settings are kept in a folder only ClassGuard's background service can change.</li>
+    <li><strong>From the installer:</strong> the installer asks where your school is, the student's name, school and year level, the school day, a PIN and, if you like, a parent's email. These are kept on the computer with the rest of your settings (the PIN only as a salted hash), along with the date you agreed to the terms. The parent's email is only used on this computer to offer an invite after you sign in; nothing is sent to that parent unless you send the invite yourself. The installer itself only downloads ClassGuard from GitHub.</li>
     <li><strong>Between your Mac and PC:</strong> these sync over your home network, encrypted and signed, once you connect them with your PIN.</li>
     <li><strong>What ClassGuard changes on the computer while distractions are locked:</strong> it blocks websites in the computer's hosts file, sets page block lists in Chrome, Edge, Brave and Firefox through their administrator settings (and turns off their "secure DNS", which would skip the blocks), pauses browsers it can't filter such as Safari or Opera (you can turn this off), pauses or closes the games and VPN apps you chose, and blocks common proxy and games websites. It also checks whether the signed-in account is a computer administrator, so it can warn you and your parents. These are undone when distractions unlock. Nothing about this is sent anywhere.</li>
     <li>Removing ClassGuard keeps your planner data on the computer (so it isn't lost by accident). To remove it too, delete <code>/Library/Application Support/ClassGuard</code> and <code>~/Library/Application Support/ClassGuard</code> on a Mac, or <code>C:\ProgramData\ClassGuard</code> and <code>%LOCALAPPDATA%\ClassGuard</code> on a PC.</li>
