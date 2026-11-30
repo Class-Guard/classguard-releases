@@ -14,10 +14,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
 <script src="theme.js"></script>
+<script>document.documentElement.classList.add("js");</script>
 <style>
   /* "The Timetable": ClassGuard's site is built from its own artifact, the school day: ruled rows, period blocks, and a lock
-     that fills a block green. One accent, one band, one button system. Motion: one authored "lock" moment; nothing else moves
-     on scroll. Tokens come from theme.css. */
+     that fills a block green. One accent, one band, one button system. Motion: the authored "lock" moment, plus content that
+     rises in once as it scrolls into view, charts that grow, a ticking focus timer and a parent notification. With reduced
+     motion (or without JavaScript) everything is simply there. Tokens come from theme.css. */
   :root {
     --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
     --text: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -291,6 +293,88 @@
   footer a:hover { color: var(--ink); text-decoration: underline; }
   @media (hover: hover) and (pointer: fine) { .nav-links a, footer a { transition: color 150ms ease; } }
   @media (prefers-contrast: more) { :root { --line: var(--line-strong); } }
+  /* Nav tools: Discord, settings, Support, Download. */
+  .nav .tools { display: flex; align-items: center; gap: 6px; }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: var(--r-control); color: var(--muted); transition: background-color 150ms ease, color 150ms ease; }
+  .icon-btn:hover { background: var(--panel2); color: var(--ink); }
+  .icon-btn svg { width: 22px; height: 22px; }
+  .nav { transition: box-shadow 200ms ease; }
+  .nav.scrolled { box-shadow: 0 1px 16px var(--shadow); }
+  @media (max-width: 480px) { .brand span { display: none; } .nav .tools { gap: 2px; } .nav .btn.small { padding: 0 12px; } }
+  @media (max-width: 400px) { .nav .btn.primary.small { display: none; } }
+
+  /* Support: Discord, the address, and a form that opens the visitor's email app. */
+  .support { display: grid; grid-template-columns: 1fr 1.1fr; gap: 64px; align-items: start; }
+  .support .lead { margin-top: 16px; }
+  .contact { display: grid; gap: 12px; margin-top: 32px; }
+  .contact-card { display: grid; grid-template-columns: 28px 1fr auto; gap: 14px; align-items: center; padding: 16px 18px; border-radius: var(--r-panel);
+                  border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none;
+                  transition: border-color 150ms ease, transform 200ms var(--ease-out), box-shadow 200ms ease; }
+  .contact-card > svg { width: 26px; height: 26px; color: var(--accent); }
+  .contact-card.discord > svg:first-child { color: #5865f2; }
+  :root[data-theme="dark"] .contact-card.discord > svg:first-child { color: #8b93ff; }
+  .contact-card b { display: block; font-weight: 500; }
+  .contact-card span span { display: block; color: var(--muted); font-size: 14px; }
+  .contact-card .arrow { width: 18px; height: 18px; color: var(--muted); transition: transform 200ms var(--ease-out); }
+  a.contact-card:hover { color: var(--ink); border-color: var(--line-strong); }
+  a.contact-card:hover .arrow { transform: translateX(3px); color: var(--ink); }
+  .copy { font: 500 14px var(--text); min-height: 36px; padding: 0 12px; border-radius: var(--r-control); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; }
+  .copy:hover { background: var(--panel2); }
+  .support-form { display: grid; gap: 16px; }
+  .support-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .support-form label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .support-form select, .support-form textarea { width: 100%; font: 400 16px/1.5 var(--text); color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong);
+                  border-radius: var(--r-control); padding: 10px 12px; min-height: 46px; }
+  .support-form textarea { resize: vertical; min-height: 150px; }
+  .support-form select:focus, .support-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .support-form .btn { justify-self: start; }
+  .support-form .hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .support-form .err { color: var(--danger); font-size: 14px; margin-top: 6px; }
+  .sent { padding: 12px 14px; border-radius: var(--r-control); background: var(--panel2); font-size: 15px; }
+  @media (max-width: 900px) { .support { grid-template-columns: 1fr; gap: 40px; } }
+  @media (max-width: 520px) { .support-form .two { grid-template-columns: 1fr; } .support-form .btn { justify-self: stretch; } }
+
+  /* Parent phone: a notification drops in when the band comes into view. */
+  .ph-toast { position: absolute; z-index: 2; top: 8px; left: 8px; right: 8px; display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center;
+              padding: 10px 12px; border-radius: 18px; background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+              border: 1px solid var(--line); box-shadow: 0 8px 24px var(--shadow); font-size: 12px; line-height: 1.3; opacity: 0; transform: translateY(-130%); pointer-events: none; }
+  .ph-toast img { width: 30px; height: 30px; border-radius: 8px; }
+  .ph-toast b { display: block; font-weight: 500; font-size: 13px; }
+  .ph-toast span, .ph-toast small { color: var(--muted); }
+  .ph-toast small { align-self: start; font-size: 11px; }
+
+  /* More motion. Everything here needs motion allowed, and the hidden starting states need JavaScript (html.js) too. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js .reveal { opacity: 0; transform: translateY(20px); transition: opacity 650ms var(--ease-out), transform 750ms var(--ease-out); transition-delay: var(--rd, 0ms); }
+    .js .reveal.in { opacity: 1; transform: none; }
+    .js .chart .bar, .js #parent-chart rect { transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(0);
+           transition: transform 800ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms + 200ms); }
+    .js .in .chart .bar, .js .in #parent-chart rect { transform: none; }
+    .js .ring .arc { stroke-dashoffset: 264; transition: stroke-dashoffset 1400ms var(--ease-out) 250ms; }
+    .in .blocked .ico { animation: clunk 600ms var(--ease-out) 350ms both; }
+    @keyframes clunk { 0% { transform: scale(1); } 35% { transform: scale(.82) rotate(-6deg); } 70% { transform: scale(1.08) rotate(2deg); } 100% { transform: none; } }
+    .box.pop { animation: pop 380ms var(--ease-out) both; }
+    @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+    .task .t-text { transition: color 300ms ease; }
+    .ph-toast.show { animation: toast 4200ms var(--ease-drawer) both; }
+    @keyframes toast { 0% { opacity: 0; transform: translateY(-130%); } 10%, 82% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-130%); } }
+    .ph-card.flash { animation: flash 1400ms ease 3600ms both; }
+    @keyframes flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 30% { box-shadow: 0 0 0 3px var(--accent); } }
+    .swapped ol.steps li { animation: rise 450ms var(--ease-out) both; }
+    .swapped ol.steps li:nth-child(2) { animation-delay: 70ms; } .swapped ol.steps li:nth-child(3) { animation-delay: 140ms; }
+    .tabs button { transition: background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
+    .hero .window.rise { --d: 800ms; }
+    :root { interpolate-size: allow-keywords; }
+    .faq details::details-content { block-size: 0; overflow: clip; transition: block-size 350ms var(--ease-out), content-visibility 350ms allow-discrete; }
+    .faq details[open]::details-content { block-size: auto; }
+    summary::after { transition: transform 300ms var(--ease-out); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn:hover { transform: translateY(-1px); } .btn:active { transform: scale(0.97); }
+      .frag, .contact-card { will-change: auto; }
+      .frag:hover, a.contact-card:hover { transform: translateY(-2px); box-shadow: 0 10px 28px var(--shadow); }
+      .frag { transition: transform 250ms var(--ease-out), box-shadow 250ms ease; }
+    }
+  }
 </style>
 </head>
 <body>
@@ -304,17 +388,24 @@
     <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15.5 6 9.5Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.75"/></symbol>
+    <symbol id="i-discord" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.27 18.27 0 0 0-5.49 0 12.64 12.64 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .09-.03c.46-.63.87-1.3 1.22-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
   </defs>
 </svg>
 
 <nav class="nav" id="nav" aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#main"><img src="logo.png" alt="" width="28" height="28">ClassGuard</a>
+    <a class="brand" href="#main" aria-label="ClassGuard home"><img src="logo.png" alt="" width="28" height="28"><span>ClassGuard</span></a>
     <div class="nav-links">
       <a href="#how">How it works</a><a href="#parents">Parents</a><a href="#pricing">Pricing</a><a href="#help">Help</a>
     </div>
-    <button id="cg-gear" class="cg-gear inline"></button>
-    <a class="btn primary small" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a>
+    <div class="tools">
+      <a class="icon-btn" href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener" aria-label="ClassGuard Discord server" title="ClassGuard Discord"><svg aria-hidden="true"><use href="#i-discord"/></svg></a>
+      <button id="cg-gear" class="cg-gear inline"></button>
+      <a class="btn small" href="#support">Support</a>
+      <a class="btn primary small" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download</a>
+    </div>
   </div>
 </nav>
 
@@ -336,7 +427,7 @@
         <p class="meta num" id="meta">Windows 10 or 11 · macOS 14 or later</p>
       </div>
 
-      <div class="window lock-seq play" id="lockmock" aria-label="Example of ClassGuard during a school day" role="img">
+      <div class="window lock-seq play rise" style="--delay:120ms;--y:16px" id="lockmock" aria-label="Example of ClassGuard during a school day" role="img">
         <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i><span class="eg">Example</span></div>
         <div class="win-body" aria-hidden="true">
           <div class="day">
@@ -367,12 +458,12 @@
 
   <section id="how" aria-labelledby="how-title">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <h2 id="how-title">Three times ClassGuard steps in</h2>
         <p class="lead">Set it up once with the timetable. After that it knows when a student is in class, what's due, and when it's fine to play.</p>
       </div>
       <div class="rows">
-        <div class="row">
+        <div class="row reveal">
           <p class="when">In class</p>
           <div>
             <h3>Distractions lock when the bell goes</h3>
@@ -384,28 +475,28 @@
             <p>Maths Methods until 10:38 am. It opens again at recess.</p>
           </div>
         </div>
-        <div class="row">
+        <div class="row reveal">
           <p class="when">Until homework's done</p>
           <div>
             <h3>Homework comes before games</h3>
             <p>Unfinished homework keeps distractions locked, all the time, in school hours, or until an evening cut-off. Ticking work off needs the PIN, so a quick click can't unlock everything.</p>
             <ul><li>Reminders for what's due tomorrow</li><li>Each class asks for its homework, or a "No homework" answer</li></ul>
           </div>
-          <div class="frag" aria-label="Example homework list">
+          <div class="frag" id="hw-frag" aria-label="Example homework list">
             <div class="task done"><span class="box done"><svg><use href="#i-check"/></svg></span><span>Chemistry worksheet<small>Done</small></span></div>
             <div class="task"><span class="box"></span><span>English essay plan<small>Due tomorrow</small></span></div>
             <div class="task"><span class="box"></span><span>Maths 4B, questions 1–10<small>Due Wednesday</small></span></div>
           </div>
         </div>
-        <div class="row">
+        <div class="row reveal">
           <p class="when">Focus sessions</p>
           <div>
             <h3>A countdown that can't be talked out of</h3>
             <p>Lock everything for a set time to get through a study block. Ending early needs the PIN, and so do changes to the rules. Common VPN apps are switched off while anything is locked.</p>
           </div>
-          <div class="frag timer" aria-label="Example focus session">
+          <div class="frag timer" id="timer" aria-label="Example focus session">
             <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="42"/><circle class="arc" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="70" transform="rotate(-90 50 50)"/></svg>
-            <div><b>24:13</b><span>left of 45 minutes · Study for the SAC</span></div>
+            <div><b id="timer-left" class="num">24:13</b><span>left of 45 minutes · Study for the SAC</span></div>
           </div>
         </div>
       </div>
@@ -414,11 +505,11 @@
 
   <section aria-labelledby="week-title">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <h2 id="week-title">What a week looks like</h2>
         <p class="lead">The app keeps a simple record of homework and focus time, which the student can see and, if they add one, a parent too.</p>
       </div>
-      <div class="panel week">
+      <div class="panel week reveal">
         <div>
           <h3>Focus time, an example week</h3>
           <p class="muted">Minutes in locked focus sessions</p>
@@ -426,8 +517,8 @@
           <div class="tip" id="focus-tip"></div>
         </div>
         <ul class="facts" aria-label="Example week totals">
-          <li><span>Homework done on time</span><b>11 of 12</b></li>
-          <li><span>Focused study</span><b>4 h 55 m</b></li>
+          <li><span>Homework done on time</span><b data-count="11" data-fmt="of12">11 of 12</b></li>
+          <li><span>Focused study</span><b data-count="295" data-fmt="hm">4 h 55 m</b></li>
           <li><span>Assessments in the next fortnight</span><b>3</b></li>
           <li><span class="eg">Example data</span><span></span></li>
         </ul>
@@ -437,11 +528,11 @@
 
   <section aria-labelledby="setup">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <h2 id="setup">Set up in about ten minutes</h2>
         <p class="lead">The installer asks a few questions, then ClassGuard opens ready to go.</p>
       </div>
-      <div class="tabs" role="tablist" aria-label="Choose your computer">
+      <div class="setup reveal"><div class="tabs" role="tablist" aria-label="Choose your computer">
         <button role="tab" id="tab-win" aria-selected="true" aria-controls="steps-win">Windows</button>
         <button role="tab" id="tab-mac" aria-selected="false" aria-controls="steps-mac">Mac</button>
       </div>
@@ -454,26 +545,27 @@
         <li><h3>Open the installer</h3><p>Open <kbd>ClassGuard-Installer.dmg</kbd>, then <strong>ClassGuard Installer</strong>. Agree to the terms and answer a few questions: where the school is, the school day and a PIN.</p></li>
         <li><h3>Approve and install</h3><p>macOS asks for an administrator password once. The installer downloads the newest ClassGuard, checks it's genuine, puts it in Applications and opens it.</p></li>
         <li><h3>Add the subjects</h3><p>ClassGuard opens with the school day set up. Add subjects to the timetable and choose what to block.</p></li>
-      </ol>
+      </ol></div>
     </div>
   </section>
 
   <section class="band" id="parents" aria-labelledby="parents-title">
     <div class="wrap">
       <div>
-        <h2 id="parents-title">For parents: see how it's going without hovering</h2>
+        <h2 id="parents-title" class="reveal">For parents: see how it's going without hovering</h2>
         <ul>
-          <li><svg aria-hidden="true"><use href="#i-eye"/></svg><span><b>A summary on your phone.</b> Homework on time, focus time and what's coming up.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-bell"/></svg><span><b>Notifications</b> when your child asks for a break, or if protection is turned off or ClassGuard is quit.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-clock"/></svg><span><b>Break requests</b> you can approve with a time limit, or decline with a note.</span></li>
-          <li><svg aria-hidden="true"><use href="#i-shield"/></svg><span><b>Their homework list</b>, and what each task says only if they choose to share it. Never websites or apps.</span></li>
+          <li class="reveal" style="--rd:100ms"><svg aria-hidden="true"><use href="#i-eye"/></svg><span><b>A summary on your phone.</b> Homework on time, focus time and what's coming up.</span></li>
+          <li class="reveal" style="--rd:190ms"><svg aria-hidden="true"><use href="#i-bell"/></svg><span><b>Notifications</b> when your child asks for a break, or if protection is turned off or ClassGuard is quit.</span></li>
+          <li class="reveal" style="--rd:280ms"><svg aria-hidden="true"><use href="#i-clock"/></svg><span><b>Break requests</b> you can approve with a time limit, or decline with a note.</span></li>
+          <li class="reveal" style="--rd:370ms"><svg aria-hidden="true"><use href="#i-shield"/></svg><span><b>Their homework list</b>, and what each task says only if they choose to share it. Never websites or apps.</span></li>
         </ul>
-        <a class="btn on-band" href="parent.html">Open the parent page</a>
+        <a class="btn on-band reveal" style="--rd:460ms" href="parent.html">Open the parent page</a>
       </div>
-      <div class="phone" role="img" aria-label="Example of the parent page on a phone"><div class="phone-screen" aria-hidden="true">
+      <div class="phone reveal" id="phone" style="--rd:150ms" role="img" aria-label="Example of the parent page on a phone"><div class="phone-screen" aria-hidden="true">
+        <div class="ph-toast" id="ph-toast"><img src="logo.png" alt=""><div><b>Sam asked for a 30-minute break</b><span>"Finished my maths early"</span></div><small>now</small></div>
         <div class="ph-h"><b>Sam's week</b><span class="eg">Example</span></div>
         <div class="ph-card ph-grid"><div><b>11/12</b><span>on time</span></div><div><b>4h 55m</b><span>focus</span></div></div>
-        <div class="ph-card">
+        <div class="ph-card" id="ph-request">
           <h5>Break request · 4:05 pm</h5>
           <div style="font-weight:500">A 30-minute break</div>
           <div class="muted" style="font-size:13px">"Finished my maths early"</div>
@@ -491,12 +583,12 @@
 
   <section id="pricing" aria-labelledby="pricing-title">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-head reveal">
         <h2 id="pricing-title">Free to use, with Pro for families who want more</h2>
         <p class="lead">Every new account can start 14 days of Pro free. No card needed, and it doesn't turn into a subscription by itself.</p>
       </div>
       <p class="sale" id="sale" hidden><strong id="sale-name">Back to school</strong>: <span id="sale-pct">40</span>% off your first year of Pro</p>
-      <table class="compare">
+      <table class="compare reveal">
         <caption class="eg" style="text-align:left;caption-side:bottom;padding-top:12px">Prices in Australian dollars.</caption>
         <thead>
           <tr>
@@ -521,8 +613,8 @@
 
   <section id="help" aria-labelledby="help-title">
     <div class="wrap">
-      <div class="section-head"><h2 id="help-title">Before you install</h2></div>
-      <div class="faq">
+      <div class="section-head reveal"><h2 id="help-title">Before you install</h2></div>
+      <div class="faq reveal">
         <details><summary>Windows says "Windows protected your PC"</summary><div class="body"><p>ClassGuard isn't code-signed with a paid certificate yet, so Windows warns about it. Choose <kbd>More info</kbd>, then <kbd>Run anyway</kbd>. Needs Windows 10 or 11, 64-bit.</p></div></details>
         <details><summary>macOS says it can't check ClassGuard Installer</summary><div class="body"><p>Open <kbd>System Settings</kbd> → <kbd>Privacy &amp; Security</kbd>, scroll down and choose <kbd>Open Anyway</kbd>. Needs a Mac with Apple silicon (M1 or newer) and macOS 14 or later.</p></div></details>
         <details><summary>How do updates work?</summary><div class="body"><p>Once installed, ClassGuard updates itself. Every update is signed by ClassGuard and checked before it installs. You can check any download against the SHA-256 on the <a href="https://github.com/Class-Guard/classguard-releases/releases/latest">release page</a>.</p></div></details>
@@ -532,8 +624,46 @@
     </div>
   </section>
 
+  <section id="support" aria-labelledby="support-title">
+    <div class="wrap support">
+      <div class="reveal">
+        <h2 id="support-title">Need a hand? Get in touch.</h2>
+        <p class="lead">Ask about setting up, something that isn't working, or ClassGuard Pro. Write your message here and your email app opens with it ready to send.</p>
+        <div class="contact">
+          <a class="contact-card discord" href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener">
+            <svg aria-hidden="true"><use href="#i-discord"/></svg>
+            <span><b>Join the ClassGuard Discord</b><span>Ask questions, share tips and hear about updates.</span></span>
+            <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <div class="contact-card">
+            <svg aria-hidden="true"><use href="#i-mail"/></svg>
+            <span><b>support@classguard.app</b><span>Or email us from anywhere.</span></span>
+            <button type="button" class="copy" id="copy-email" aria-label="Copy the support email address">Copy</button>
+          </div>
+        </div>
+      </div>
+      <form class="panel support-form reveal" style="--rd:120ms" id="support-form" novalidate>
+        <div class="two">
+          <div><label for="s-topic">What's it about?</label>
+            <select id="s-topic">
+              <option>Help setting up</option><option>Something isn't working</option><option>ClassGuard Pro and billing</option>
+              <option>The parent page</option><option>An idea for ClassGuard</option><option>Something else</option>
+            </select></div>
+          <div><label for="s-device">Which computer?</label>
+            <select id="s-device"><option>Windows</option><option>Mac</option><option>Both</option><option>Not installed yet</option></select></div>
+        </div>
+        <div><label for="s-msg">Your message</label>
+          <textarea id="s-msg" rows="6" aria-describedby="s-hint" placeholder="What happened, and what did you expect?"></textarea>
+          <p class="hint" id="s-hint">Please don't include a PIN or password. We'll never ask for one.</p>
+          <p class="err" id="s-err" role="alert" hidden>Write a message first.</p></div>
+        <button class="btn primary" type="submit"><svg aria-hidden="true"><use href="#i-mail"/></svg>Write the email</button>
+        <p class="sent" id="s-done" role="status" hidden>Your email app should open with the message filled in; press Send there. Nothing opened? Copy the address and email <b>support@classguard.app</b> from anywhere.</p>
+      </form>
+    </div>
+  </section>
+
   <section class="last" aria-labelledby="last-title">
-    <div class="wrap">
+    <div class="wrap reveal">
       <h2 id="last-title">Get the timetable sorted tonight.</h2>
       <a class="btn primary" data-download href="https://github.com/Class-Guard/classguard-releases/releases/latest/download/ClassGuardDownloader.exe">Download ClassGuard</a>
     </div>
@@ -550,6 +680,8 @@
       <a href="terms.html#pro">Refunds</a>
       <a href="parent.html">For parents</a>
       <a href="https://github.com/Class-Guard/classguard-releases/releases/latest">Release notes</a>
+      <a href="#support">Support</a>
+      <a href="https://discord.gg/kQehJtGHrb" target="_blank" rel="noopener">Discord</a>
       <a href="mailto:support@classguard.app">support@classguard.app</a>
     </nav>
   </div>
@@ -672,7 +804,7 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
       hit.addEventListener("mouseenter", () => { bars.forEach((b) => b.classList.toggle("dim", b !== bar)); const r = fc.getBoundingClientRect(), pr = fc.parentElement.getBoundingClientRect();
         tip.textContent = `${d} · ${fmt(m)}`; tip.style.left = (r.left - pr.left + (x / W) * r.width) + "px"; tip.style.top = (r.top - pr.top + (y / H) * r.height) + "px"; tip.classList.add("on"); });
       hit.addEventListener("mouseleave", () => { bars.forEach((b) => b.classList.remove("dim")); tip.classList.remove("on"); });
-      bars.push(bar); svg.append(bar, lab, hit);
+      bar.style.setProperty("--i", i); bars.push(bar); svg.append(bar, lab, hit);
     });
     const best = focus.reduce((a, b) => (b[1] > a[1] ? b : a));
     const bi = focus.indexOf(best), bx = L + slot * bi + slot / 2, by = H - B - (H - B - top) * (best[1] / max);
@@ -705,8 +837,8 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
     const W = 240, H = 110, B = 18, top = 14, max = 14, svg = make("svg", { viewBox: `0 0 ${W} ${H}` }), slot = W / weeks.length, bw = 26;
     weeks.forEach(([d, on, late], i) => {
       const x = slot * i + slot / 2, k = (H - B - top) / max, hOn = on * k, hLate = late * k;
-      svg.append(make("rect", { x: x - bw / 2, y: H - B - hOn, width: bw, height: hOn, rx: 3, style: "fill:var(--chart-on)" }));
-      svg.append(make("rect", { x: x - bw / 2, y: H - B - hOn - 2 - hLate, width: bw, height: hLate, rx: 3, style: "fill:var(--chart-late)" }));
+      svg.append(make("rect", { x: x - bw / 2, y: H - B - hOn, width: bw, height: hOn, rx: 3, style: `fill:var(--chart-on);--i:${i}` }));
+      svg.append(make("rect", { x: x - bw / 2, y: H - B - hOn - 2 - hLate, width: bw, height: hLate, rx: 3, style: `fill:var(--chart-late);--i:${i + 0.6}` }));
       const v = make("text", { x, y: H - B - hOn - hLate - 6, "text-anchor": "middle", style: "font-size:9px" }); v.textContent = `${on}/${on + late}`;
       const l = make("text", { x, y: H - 4, "text-anchor": "middle", style: "font-size:9px" }); l.textContent = d;
       svg.append(v, l);
@@ -714,13 +846,76 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
     pc.append(svg);
   }
 
-  // Gentle reveal as sections scroll into view.
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }, { threshold: 0.15 }) : null;
-  document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+
+  // Reveals, with things that happen when a part comes into view.
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const onShow = new Map();
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) {
+    e.target.classList.add("in"); io.unobserve(e.target); const f = onShow.get(e.target); if (f) f(); } }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }) : null;
+  const watch = (el, f) => { if (!el) return; if (f) onShow.set(el, f); if (io) io.observe(el); else { el.classList.add("in"); if (f) f(); } };
+  document.querySelectorAll(".reveal").forEach((el) => watch(el));
+  ["#timer", "#hw-frag", ".blocked"].forEach((q) => { const el = document.querySelector(q); if (el && !el.closest(".reveal")) watch(el); });
+
+  // Count the week's totals up from zero.
+  const week = document.querySelector(".panel.week");
+  watch(week, () => { if (still.matches) return;
+    week.querySelectorAll("[data-count]").forEach((el) => { const to = +el.dataset.count, kind = el.dataset.fmt, t0 = performance.now();
+      const show = (n) => { el.textContent = kind === "hm" ? `${Math.floor(n / 60)} h ${n % 60} m` : `${n} of 12`; };
+      const step = (t) => { const k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); show(Math.round(to * e)); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step); }); });
+
+  // The focus timer counts down for real, and its ring follows.
+  const left = document.getElementById("timer-left"), arc = document.querySelector("#timer .arc");
+  watch(document.getElementById("timer"), () => {
+    let secs = 24 * 60 + 13; const total = 45 * 60;
+    const draw = () => { left.textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`; arc.style.strokeDashoffset = String(264 * (1 - secs / total)); };
+    requestAnimationFrame(() => requestAnimationFrame(draw));
+    setInterval(() => { if (document.hidden) return; secs = secs > 1 ? secs - 1 : total; draw(); }, 1000);
+  });
+
+  // The homework list: the essay plan gets ticked off.
+  const hw = document.getElementById("hw-frag");
+  watch(hw, () => setTimeout(() => {
+    const task = hw.querySelectorAll(".task")[1], box = task && task.querySelector(".box"); if (!box) return;
+    box.classList.add("done", "pop"); box.innerHTML = '<svg><use href="#i-check"/></svg>'; task.classList.add("done");
+    const small = task.querySelector("small"); if (small) small.textContent = "Done just now";
+  }, still.matches ? 0 : 900));
+
+  // The parent phone: a break request arrives as a notification, then the card it opens is highlighted.
+  const phone = document.getElementById("phone");
+  watch(phone, () => { if (still.matches) return;
+    setTimeout(() => { document.getElementById("ph-toast").classList.add("show"); document.getElementById("ph-request").classList.add("flash"); }, 500); });
+
+  // Setup tabs: steps rise in when switching.
+  document.querySelectorAll(".setup .tabs button").forEach((b) => b.addEventListener("click", () => document.querySelector(".setup").classList.add("swapped")));
+
+  // The nav gets a soft shadow once the page scrolls.
+  const nav = document.getElementById("nav");
+  const navShadow = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", navShadow, { passive: true }); navShadow();
+
+  // Support: build an email to support@classguard.app in the visitor's own email app.
+  const form = document.getElementById("support-form");
+  if (form) form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = document.getElementById("s-msg"), err = document.getElementById("s-err");
+    if (!msg.value.trim()) { err.hidden = false; msg.setAttribute("aria-invalid", "true"); msg.focus(); return; }
+    err.hidden = true; msg.removeAttribute("aria-invalid");
+    const topic = document.getElementById("s-topic").value, device = document.getElementById("s-device").value;
+    const body = `${msg.value.trim()}\n\n---\nComputer: ${device}\nSent from classguard.app`;
+    const url = `mailto:support@classguard.app?subject=${encodeURIComponent("ClassGuard: " + topic)}&body=${encodeURIComponent(body)}`;
+    (window.cgOpenMail || ((u) => { location.href = u; }))(url);   // the site tests swap this out so no mail app opens
+    document.getElementById("s-done").hidden = false;
+  });
+  const copy = document.getElementById("copy-email");
+  if (copy) copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText("support@classguard.app"); copy.textContent = "Copied"; }
+    catch (e) { location.href = "mailto:support@classguard.app"; }
+    setTimeout(() => { copy.textContent = "Copy"; }, 2000);
+  });
 
   // The lock moment replays when the window is hovered or tapped (stopping any run in progress first).
   const mock = document.getElementById("lockmock");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
   if (mock) {
     let last = 0;
     const replay = () => { if (still.matches || Date.now() - last < 1500) return; last = Date.now();
