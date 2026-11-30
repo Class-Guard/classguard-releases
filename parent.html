@@ -411,9 +411,13 @@
   document.addEventListener("click", (e) => { if (e.target.closest("button.primary, button.danger, .tabs button")) haptic(e.target.closest("button.danger") ? 20 : 10); });
 
   // Their homework (shared_homework: the student's apps send the list; notes only if the student shares them).
-  function renderChildHomework(name, items) {
+  function renderChildHomework(name, items, outdated = false) {
     const list = $("child-hw-list"); list.replaceChildren();
     const note = $("child-hw-note");
+    if (outdated && (!items || !items.length)) {
+      list.append(el("p", "muted small", `${name}'s homework list appears once ClassGuard updates on their computer (version 0.23.2 or later). It updates by itself within 12 hours, or straight away with Settings → Check for updates.`));
+      setBadge("child-hw", "Update needed", "warn"); note.textContent = ""; return;
+    }
     if (items === null) { list.append(el("p", "muted small", "Their homework list isn't available yet. It appears once their ClassGuard is updated.")); setBadge("child-hw", ""); note.textContent = ""; return; }
     const now = Date.now(), open = items.filter((h) => !h.done_at), done = items.filter((h) => h.done_at).sort((a, b) => new Date(b.done_at) - new Date(a.done_at));
     const overdue = open.filter((h) => h.due_at && new Date(h.due_at) < now).length;
@@ -452,7 +456,13 @@
     if (sum.error || ev.error || req.error) return fail("Couldn't load reports. Pull down to refresh.");
     const rows = sum.data || [], events = ev.data || [], requests = req.data || [];
     renderHomework(link, hw.error ? [] : hw.data || []);
-    renderChildHomework(name, shared.error ? null : shared.data || []);
+    // The homework list needs ClassGuard 0.23.2 or later on their computer. If every computer is older, say so
+    // instead of "no homework" (their summary may well show open tasks).
+    const newer = (v) => { const [a, b, c] = String(v || "0").split(".").map(Number); return a > 0 || b > 23 || (b === 23 && c >= 2); };
+    const newestPerComputer = {}; for (const r of rows) if (!newestPerComputer[r.device_id] || r.updated_at > newestPerComputer[r.device_id].updated_at) newestPerComputer[r.device_id] = r;
+    const versions = Object.values(newestPerComputer).map((r) => r.app_version).filter(Boolean);
+    const outdated = versions.length > 0 && !versions.some(newer);
+    renderChildHomework(name, shared.error ? null : shared.data || [], outdated);
 
     // One row per day: the computers share homework (take the highest), minutes per computer (take the highest).
     const byDay = {};
