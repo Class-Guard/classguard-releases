@@ -3,35 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Thanks — ClassGuard</title>
+<title>Thanks · ClassGuard</title>
+<meta name="robots" content="noindex">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="legal.css">
 <script src="theme.js"></script>
-
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif; padding:0 20px; }
-  main { max-width:720px; margin:0 auto; padding:56px 0 calc(56px + env(safe-area-inset-bottom,0px)); }
-  a { color:var(--accent); }
-  h1 { font-size:2rem; margin:0 0 6px; letter-spacing:-0.01em; }
-  h2 { font-size:1.1rem; margin:34px 0 8px; }
-  p, li { color:var(--muted); }
-  strong { color:var(--ink); }
-  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.95rem; }
-  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--ink); font-weight:600; }
-  td { color:var(--muted); }
-  .wrap { overflow-x:auto; }
-  .back { display:inline-block; margin-bottom:28px; text-decoration:none; color:var(--muted); }
+  /* Small pages: one or two cards under the top bar, with the website's buttons. */
+  main.small { max-width: 36rem; padding-top: 48px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-frame); padding: 28px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 8px; padding: 0; border: 0; font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.1rem); }
+  .card p { margin: 0 0 14px; } .muted { color: var(--muted); } .small { font-size: 14px; }
+  button, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 10px;
+                 font: 500 16px/1 var(--text); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; text-decoration: none;
+                 transition: background-color 150ms ease, transform 120ms var(--ease-out); }
+  button:active, .btn:active { transform: scale(0.97); }
+  button.primary, .btn.primary { background: var(--btn); color: var(--btn-ink); border-color: var(--btn); }
+  button.primary:hover, .btn.primary:hover { background: var(--btn-hover); color: var(--btn-ink); }
+  button.discord { background: #5865f2; color: #fff; border-color: #5865f2; }
+  button.discord:hover { background: #4752c4; }
+  button.gsi { background: #fff; color: #1f1f1f; border-color: #747775; }
+  :root[data-theme="dark"] button.gsi { background: #131314; color: #e3e3e3; border-color: #8e918f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.gsi { background: #131314; color: #e3e3e3; border-color: #8e918f; } }
+  .g-mark { width: 20px; height: 20px; flex: none; }
+  button:disabled { opacity: .5; cursor: default; }
+  .banner { border-radius: var(--r-panel); padding: 12px 16px; margin-bottom: 16px; font-size: 15px; }
+  .banner.good { background: var(--accent-dim); color: var(--accent); } .banner.bad { background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger-line); }
+  .pill { font-size: 13px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: #f1cf7e33; color: var(--warn); }
+  [hidden] { display: none !important; }
+  .done-mark { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-dim); color: var(--accent); margin-bottom: 18px; }
+  .done-mark svg { width: 32px; height: 32px; }
+  .steps-list { margin: 6px 0 18px; padding-left: 1.2em; } .steps-list li { margin: 8px 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { animation: rise 520ms var(--ease-out) both; } .card + .card { animation-delay: 80ms; }
+    .done-mark { animation: pop 520ms var(--ease-out) 120ms both; }
+    @keyframes pop { 0% { transform: scale(.5); opacity: 0; } 60% { transform: scale(1.1); opacity: 1; } 100% { transform: none; } }
+  }
 </style>
 </head>
 <body>
-<main style="text-align:center">
-  <img src="logo.png" alt="" width="72" height="72" style="border-radius:16px;margin:24px auto 20px;display:block">
-  <h1>You're all set</h1>
-  <p>Go back to ClassGuard. It picks up your plan within a few seconds; if it doesn't, open Settings → Account.</p>
-  <p>On your other computer, ClassGuard Pro turns on the next time it checks in, as long as it's signed in to the same account.</p>
-  <p style="margin-top:28px"><a href="index.html">ClassGuard home</a> · <a href="privacy.html">Privacy</a></p>
+<header class="topbar" id="topbar">
+  <div class="in">
+    <a class="brand" href="./"><img src="logo.png" alt="">ClassGuard</a>
+    <a class="other" href="https://discord.gg/fjejxMxQq2" target="_blank" rel="noopener">Discord</a>
+    <button id="cg-gear" class="cg-gear inline"></button>
+    <a class="support" href="./#support">Support</a>
+  </div>
+</header>
+<main class="small">
+  <section class="card">
+    <div class="done-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+    <h1 style="font-size:clamp(2rem,1.6rem + 1.8vw,2.8rem);margin:0 0 10px">You're all set</h1>
+    <p class="muted">Thank you for getting ClassGuard Pro. Your receipts are always in Manage subscription.</p>
+    <ol class="steps-list muted">
+      <li><strong>Go back to ClassGuard.</strong> It picks up Pro within a few seconds. If it doesn't, open Settings → Account.</li>
+      <li><strong>Your other computer</strong> turns Pro on the next time it checks in, as long as it's signed in to the same account.</li>
+      <li><strong>Change or cancel any time</strong> in ClassGuard → Settings → Account → Manage subscription, or after signing in on the <a href="./">website</a>.</li>
+    </ol>
+    <a class="btn primary" href="./">Back to ClassGuard home</a>
+  </section>
+  <section class="card">
+    <h2>Join the ClassGuard Discord</h2>
+    <p class="muted">Pro members get the <span class="pill">ClassGuard Pro</span> role and the Pro lounge.</p>
+    <a class="btn" href="link-discord.html">Link Discord for the Pro role</a>
+  </section>
 </main>
+<footer class="legal-foot">
+  <span>© 2026 ClassGuard</span>
+  <nav aria-label="Footer"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="parent.html">For parents</a><a href="./#support">Support</a></nav>
+</footer>
+<script>(() => { const bar = document.getElementById("topbar"), sh = () => bar.classList.toggle("scrolled", scrollY > 8); addEventListener("scroll", sh, { passive: true }); sh(); })();</script>
 </body>
 </html>
