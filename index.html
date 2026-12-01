@@ -1223,8 +1223,10 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
     if (pr.plan === "active") { paid = true; plan = `ClassGuard Pro, ${pr.billing_interval || "paid"}` + (pr.current_period_end ? (pr.cancel_at_period_end ? `, ends ${day(pr.current_period_end)}` : `, renews ${day(pr.current_period_end)}`) : ""); }
     else if (pr.plan === "trial" && pr.trial_ends_at && Date.parse(pr.trial_ends_at) > now) plan = `Pro trial until ${day(pr.trial_ends_at)}`;
     else if (pr.plan === "early_access") plan = "ClassGuard Pro (early access)";
+    const byParent = !!pr.paid_by && pr.paid_by !== user.id;   // a parent pays and manages it on the parent page
+    if (byParent && paid) plan += " · paid for by a parent";
     $("acct-plan").textContent = plan;
-    $("acct-buy").hidden = paid; $("acct-manage").hidden = !pr.stripe_customer_id;
+    $("acct-buy").hidden = paid; $("acct-manage").hidden = !pr.stripe_customer_id || byParent;
   };
   const call = async (fn, body) => {
     const { data } = await sb.auth.getSession(); const t = data.session && data.session.access_token;
