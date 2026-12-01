@@ -83,6 +83,8 @@
   .note { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--accent-dim); color: var(--muted); font-size: .88rem; }
   .request { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; }
   .request .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .request.batch { border: 2px solid var(--accent); }
+  .batch-list { margin: 10px 0 6px; padding-left: 1.2em; } .batch-list li { margin: 4px 0; }
   .request .actions select { width: auto; flex: 1; min-width: 120px; }
   .muted { color: var(--muted); } .small { font-size: .85rem; }
   .field label { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
@@ -749,6 +751,32 @@
     const rl = $("request-list"); rl.replaceChildren(); $("requests").hidden = !requests.length;
     const waiting = requests.filter((q) => q.status === "pending").length;
     setBadge("requests", waiting ? `${waiting} waiting` : "", "warn");
+    // Several homework tasks sent together: approve (or decline) them all at once.
+    const batches = {};
+    for (const q of requests) if (q.kind === "homework" && q.batch_id && q.status === "pending") (batches[q.batch_id] ||= []).push(q);
+    for (const group of Object.values(batches)) {
+      if (group.length < 2 || link.removed_at) continue;
+      const box = el("div", "request batch");
+      const head = el("div", "row"); const tt = el("div", "t");
+      tt.append(el("b", null, `${group.length} homework tasks finished`), el("span", null, `Sent together ${when(group[0].created_at)}`));
+      head.append(tt, el("span", "pill warn", "Waiting for you")); box.append(head);
+      const list = el("ul", "batch-list"); for (const q of group) list.append(el("li", null, q.homework_title || "A task")); box.append(list);
+      box.append(el("p", "muted small", "Approving counts each task as done on their computer, as if they'd entered the PIN. To decline just one, use its own card below."));
+      const actions = el("div", "actions");
+      const yes = el("button", "primary", `Approve all ${group.length}`), no = el("button", null, "Decline all");
+      const decideAll = async (approve) => {
+        yes.disabled = no.disabled = true; let failed = 0;
+        for (const q of group) {
+          const { data, error } = await sb.functions.invoke("decide-request", { body: { requestId: q.id, approve, note: "" } });
+          if (error || (data && data.error)) failed++;
+        }
+        fail(failed ? `${failed} of ${group.length} couldn't be ${approve ? "approved" : "declined"}. They may have been answered already; check the list below.` : "");
+        await render(link);
+      };
+      yes.onclick = () => decideAll(true); no.onclick = () => decideAll(false);
+      actions.append(no, yes); box.append(actions);
+      rl.append(box);
+    }
     for (const q of requests) {
       const box = el("div", "request");
       const what = q.kind === "break" ? `A ${q.minutes}-minute break` : q.kind === "homework" ? `Homework done: ${q.homework_title || "a task"}` : `Holiday Mode until ${when(q.until)}`;
