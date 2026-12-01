@@ -165,6 +165,10 @@
   .festive .pro-card { border-color: #b3261e; background: color-mix(in srgb, #b3261e 6%, var(--panel)); }
   .festive button.buy, .festive button.buy:hover:not(:disabled) { background: #b3261e; border-color: #b3261e; color: #fff; }
   .pro-price:not(:empty)::before { content: " · "; }
+  /* A PIN reset ClassGuard support asked for, waiting for this parent. */
+  .card.pinreset { border: 2px solid var(--warn); background: color-mix(in srgb, var(--warn) 6%, var(--panel)); }
+  .card.pinreset h3 { margin: 0 0 6px; font-size: 1.3rem; }
+  .card.pinreset .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
   .banner.good { background: var(--accent-dim); color: var(--accent); border: 1px solid var(--accent); }
   .welcome-notify { display: flex; gap: 10px; align-items: flex-start; }
   .welcome-notify svg { width: 20px; height: 20px; flex: none; color: var(--accent); margin-top: 1px; }
@@ -246,6 +250,7 @@
     <div id="gaps" class="banner warn" hidden></div>
     <div class="card" id="status"></div>
     <p class="banner good" id="bought" hidden></p>
+    <div id="pinresets"></div>
     <div class="card pro-card" id="pro-card" hidden>
       <h3 id="pro-title">Get ClassGuard Pro</h3>
       <p class="muted small" id="pro-text"></p>
@@ -606,9 +611,33 @@
   };
   $("pro-monthly").onclick = (e) => buyFor("monthly", e.currentTarget);
 
+  // ---- PIN resets ClassGuard support asked for, which only this parent can approve (functions/approve-pin-reset) ----
+  async function renderPinResets(link) {
+    const box = $("pinresets"); box.replaceChildren();
+    const since = new Date(Date.now() - 86400000).toISOString();
+    const { data } = await sb.from("pin_reset_requests").select("*").eq("student_id", link.student_id).eq("status", "pending").gt("created_at", since).order("created_at");
+    if (current !== link) return;
+    for (const r of data || []) {
+      const c = el("div", "card pinreset"); c.id = "request-" + r.id;
+      c.append(el("h3", null, `Approve a PIN reset for ${nameOf(link)}?`));
+      c.append(el("p", "small", `ClassGuard support asked to reset the ClassGuard PIN on ${r.device_name || "a computer"} (${when(r.created_at)}). Reason given: “${r.reason}”.`));
+      c.append(el("p", "muted small", "Only approve if you, or someone you trust, asked ClassGuard for this. Approving clears the PIN on that computer the next time ClassGuard is open there, and asks for a new one. Blocking keeps running. If you didn't ask, decline it."));
+      const acts = el("div", "actions"), yes = el("button", "primary", "Approve the reset"), no = el("button", "danger", "Decline");
+      const answer = async (approve) => {
+        if (approve && !confirm(`Reset the PIN on ${r.device_name || "this computer"}? Whoever is at the computer then sets a new PIN.`)) return;
+        yes.disabled = no.disabled = true;
+        const { data: out, error } = await sb.functions.invoke("approve-pin-reset", { body: { requestId: r.id, approve } });
+        if (error) { let m = "Couldn't send your answer. Try again."; try { m = (await error.context.json()).error || m; } catch {} fail(m); yes.disabled = no.disabled = false; return; }
+        c.replaceChildren(el("p", "small", approve ? `Approved. The PIN on ${out.computer} clears the next time ClassGuard is open and signed in there.` : "Declined. Nothing was changed."));
+      };
+      yes.onclick = () => answer(true); no.onclick = () => answer(false);
+      acts.append(no, yes); c.append(acts); box.append(c);
+    }
+  }
+
   async function render(link) {
     const sid = link.student_id, name = nameOf(link);
-    renderPro(link);
+    renderPro(link); renderPinResets(link);
     if (/[?&]bought=1/.test(location.search)) {
       $("bought").textContent = `Thank you! ClassGuard Pro is on its way to ${name}'s account. Their computers pick it up by themselves within a few minutes.`;
       $("bought").hidden = false; history.replaceState(null, "", location.pathname + location.hash);
