@@ -5,32 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClassGuard privacy</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="legal.css">
 <script src="theme.js"></script>
 
-<style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif; padding:0 20px; }
-  main { max-width:720px; margin:0 auto; padding:56px 0 calc(56px + env(safe-area-inset-bottom,0px)); }
-  a { color:var(--accent); }
-  h1 { font-size:2rem; margin:0 0 6px; letter-spacing:-0.01em; }
-  h2 { font-size:1.1rem; margin:34px 0 8px; }
-  h3 { font-size:1rem; margin:22px 0 6px; color:var(--ink); }
-  p, li { color:var(--muted); }
-  strong { color:var(--ink); }
-  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:0.95rem; }
-  th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--ink); font-weight:600; }
-  td { color:var(--muted); }
-  .wrap { overflow-x:auto; }
-  .back { display:inline-block; margin-bottom:28px; text-decoration:none; color:var(--muted); }
-  nav.toc { margin-top:18px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-  nav.toc a { display:inline-block; margin:2px 12px 2px 0; font-size:0.92rem; }
-</style>
 </head>
 <body>
+<header class="topbar" id="topbar">
+  <div class="in">
+    <a class="brand" href="./"><img src="logo.png" alt="">ClassGuard</a>
+    <a class="other" href="terms.html">Terms of service</a>
+    <button id="cg-gear" class="cg-gear inline"></button>
+    <a class="support" href="./#support">Support</a>
+  </div>
+</header>
 <main>
-  <a class="back" href="./">← ClassGuard</a> <a class="back" href="terms.html" style="margin-left:14px">Terms of service →</a>
   <h1>Privacy</h1>
   <p>Last updated 1 December 2026.</p>
   <nav class="toc" aria-label="On this page">
@@ -116,14 +108,14 @@
     <tr><td>GitHub</td><td>Downloads, update checks, this website, and deletion requests.</td><td>United States.</td></tr>
     <tr><td>Discord</td><td>The ClassGuard Discord server and the Pro role, only if you link Discord.</td><td>United States.</td></tr>
     <tr><td>jsDelivr</td><td>Delivers the sign-in library the home page and parent page use.</td><td>Worldwide network.</td></tr>
-    <tr><td>Google Fonts</td><td>Delivers the home page's fonts. Google sees your IP address and browser, as with any download.</td><td>Worldwide network.</td></tr>
+    <tr><td>Google Fonts</td><td>Delivers the website's fonts. Google sees your IP address and browser, as with any download.</td><td>Worldwide network.</td></tr>
   </table>
   </div>
   <p>Some of your information may therefore be handled outside Australia. ClassGuard shares information only with these services, to run ClassGuard, and with the parents you link.</p>
 
   <h2 id="updates">Updates and this website</h2>
   <p>Installed copies check <a href="https://github.com/Class-Guard/classguard-releases/releases">ClassGuard's GitHub releases</a> for updates several times a day. GitHub sees your IP address and which ClassGuard version and platform is asking, as with any download.</p>
-  <p>This website is hosted on GitHub Pages, which sees visitors' IP addresses. The home page asks ClassGuard's account service for the current price, GitHub for the latest version and Google Fonts for its fonts. If you sign in on the home page (to get Pro or manage your subscription), that's the same ClassGuard account and the same Google sign-in as in the apps; payment happens on Stripe's own page. The website uses no cookies, advertising or analytics.</p>
+  <p>This website is hosted on GitHub Pages, which sees visitors' IP addresses. The home page asks ClassGuard's account service for the current price, GitHub for the latest version and Google Fonts for its fonts (the parent page, privacy policy and terms use them too). If you sign in on the home page (to get Pro or manage your subscription), that's the same ClassGuard account and the same Google sign-in as in the apps; payment happens on Stripe's own page. The website uses no cookies, advertising or analytics.</p>
   <p id="cookies"><strong>Cookies and browser storage:</strong> the website stores only what it needs to work, in your browser's own storage: your light or dark choice, and, if you sign in on the parent, Link Discord or admin pages, your sign-in so you stay signed in (signing out removes it). Nothing is used to track you or shared with anyone else, which is why there's no cookie banner. You can clear it any time in your browser's settings.</p>
 
   <h2 id="discord">Discord</h2>
@@ -146,5 +138,21 @@
   <p>ClassGuard is made for school students. If you're under 15, a parent or guardian should set up the account with you or agree to it; if you're under 18, check with them first. Parent features are turned on by the student, and the student can always see what's shared. A parent or guardian can ask for a copy of a child's information, or for it to be deleted, using the link above.</p>
   <p>If this policy changes, the date at the top changes, and important changes are mentioned in the release notes.</p>
 </main>
+<footer class="legal-foot">
+  <span>© 2026 ClassGuard</span>
+  <nav aria-label="Footer"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="parent.html">For parents</a><a href="./#support">Support</a><a href="mailto:support@classguard.app">support@classguard.app</a></nav>
+</footer>
+<script>
+// The top bar's shadow once the page scrolls, and the "On this page" link for the section in view (wide screens).
+(() => {
+  const bar = document.getElementById("topbar"), sh = () => bar.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", sh, { passive: true }); sh();
+  const links = [...document.querySelectorAll("nav.toc a[href^='#']")];
+  const heads = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+  if (!("IntersectionObserver" in window) || !heads.length) return;
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) links.forEach((a) => a.classList.toggle("here", a.getAttribute("href") === "#" + e.target.id)); }, { rootMargin: "-90px 0px -70% 0px" });
+  heads.forEach((h) => io.observe(h));
+})();
+</script>
 </body>
 </html>
