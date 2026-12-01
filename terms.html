@@ -5,25 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ClassGuard terms</title>
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,500&display=swap">
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="legal.css">
 <script src="theme.js"></script>
-<style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif; padding:0 20px; }
-  main { max-width:720px; margin:0 auto; padding:56px 0 calc(56px + env(safe-area-inset-bottom,0px)); }
-  a { color:var(--accent); }
-  h1 { font-size:2rem; margin:0 0 6px; letter-spacing:-0.01em; }
-  h2 { font-size:1.1rem; margin:34px 0 8px; }
-  p, li { color:var(--muted); }
-  strong { color:var(--ink); }
-  .back { display:inline-block; margin-bottom:28px; text-decoration:none; color:var(--muted); }
-  nav.toc { margin-top:18px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
-  nav.toc a { display:inline-block; margin:2px 12px 2px 0; font-size:0.92rem; }
-</style>
 </head>
 <body>
+<header class="topbar" id="topbar">
+  <div class="in">
+    <a class="brand" href="./"><img src="logo.png" alt="">ClassGuard</a>
+    <a class="other" href="privacy.html">Privacy policy</a>
+    <button id="cg-gear" class="cg-gear inline"></button>
+    <a class="support" href="./#support">Support</a>
+  </div>
+</header>
 <main>
-  <a class="back" href="./">← ClassGuard</a>
   <h1>Terms of service</h1>
   <p>Last updated 1 December 2026.</p>
   <nav class="toc" aria-label="On this page">
@@ -109,5 +107,21 @@
     <li>Questions, refunds, complaints or security reports: email <a href="mailto:support@classguard.app">support@classguard.app</a>. You can also open a ticket in the ClassGuard Discord server's #support, or an issue on <a href="https://github.com/Class-Guard/classguard-releases/issues">GitHub</a> (don't post personal details or security details there).</li>
   </ul>
 </main>
+<footer class="legal-foot">
+  <span>© 2026 ClassGuard</span>
+  <nav aria-label="Footer"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="parent.html">For parents</a><a href="./#support">Support</a><a href="mailto:support@classguard.app">support@classguard.app</a></nav>
+</footer>
+<script>
+// The top bar's shadow once the page scrolls, and the "On this page" link for the section in view (wide screens).
+(() => {
+  const bar = document.getElementById("topbar"), sh = () => bar.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", sh, { passive: true }); sh();
+  const links = [...document.querySelectorAll("nav.toc a[href^='#']")];
+  const heads = links.map((a) => document.getElementById(a.getAttribute("href").slice(1))).filter(Boolean);
+  if (!("IntersectionObserver" in window) || !heads.length) return;
+  const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) links.forEach((a) => a.classList.toggle("here", a.getAttribute("href") === "#" + e.target.id)); }, { rootMargin: "-90px 0px -70% 0px" });
+  heads.forEach((h) => io.observe(h));
+})();
+</script>
 </body>
 </html>
