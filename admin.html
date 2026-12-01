@@ -38,6 +38,7 @@
   .pill { font-size: .75rem; font-weight: 600; padding: 3px 9px; border-radius: 99px; background: var(--accent-dim); color: var(--accent); white-space: nowrap; }
   .pill.muted { background: var(--panel2); color: var(--muted); }
   .reset { margin-top: 10px; width: 100%; } .reset textarea { min-height: 60px; margin: 6px 0 8px; }
+  label.choice { display: inline-flex; align-items: center; gap: 6px; margin: 4px 16px 4px 0; } label.choice input[type=date] { width: auto; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -60,7 +61,7 @@
   <section id="staff" hidden>
     <div class="banner warn">A PIN reset hands control of that computer's settings to whoever sets the new PIN. Only reset after you're sure the request comes from the student's parent or guardian, or from the student with their parent's agreement. Parents are alerted automatically.</div>
     <div class="card">
-      <p class="label">Find a student</p>
+      <p class="label">Find a student or parent</p>
       <form class="search" id="find"><input id="email" type="email" placeholder="Student's ClassGuard account email" required autocomplete="off"><button class="primary">Find</button></form>
     </div>
     <div id="result"></div>
@@ -101,6 +102,53 @@
     const acc = el("div", "card"); acc.append(el("p", "label", "Account"));
     const r = el("div", "row"); const t = el("div", "t"); t.append(el("b", null, s.email), el("span", null, `Plan: ${s.plan || "free"} · joined ${when(s.created_at)}`)); r.append(t); acc.append(r);
     box.append(acc);
+
+    // Free Pro: forever (early access) or until a date; take it away again. Never for someone who pays.
+    const pro = el("div", "card"); pro.append(el("p", "label", "ClassGuard Pro"));
+    const day = (iso) => new Date(iso).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" });
+    const now = Date.now(), trialOn = s.plan === "trial" && s.trial_ends_at && Date.parse(s.trial_ends_at) > now;
+    const status = s.plan === "active" ? `Pays for Pro${s.current_period_end ? ", renews " + day(s.current_period_end) : ""}`
+      : s.plan === "early_access" ? "Pro for free, forever" : trialOn ? `Pro until ${day(s.trial_ends_at)}` : "Free plan";
+    pro.append(el("p", null, status));
+    if (s.plan !== "active") {
+      const form = el("div", "reset");
+      const forever = el("label", "choice"); const f1 = el("input"); f1.type = "radio"; f1.name = "pro-len"; f1.checked = true; forever.append(f1, document.createTextNode(" Forever"));
+      const dated = el("label", "choice"); const f2 = el("input"); f2.type = "radio"; f2.name = "pro-len"; dated.append(f2, document.createTextNode(" Until "));
+      const until = el("input"); until.type = "date"; const d = new Date(); d.setMonth(d.getMonth() + 1); until.value = d.toISOString().slice(0, 10); until.onfocus = () => { f2.checked = true; }; dated.append(until);
+      const why = el("textarea"); why.maxLength = 200; why.placeholder = "Why (e.g. competition prize, school pilot, helping test)";
+      const give = el("button", "primary", s.plan === "early_access" || trialOn ? "Change free Pro" : "Give Pro for free");
+      form.append(forever, dated, why, give);
+      if (s.plan === "early_access" || trialOn) {
+        const take = el("button", "danger", "Take Pro away"); form.append(document.createTextNode(" "), take);
+        take.onclick = async () => {
+          if (!why.value.trim()) return fail("Say why you're taking Pro away.");
+          if (!confirm(`Take free Pro away from ${s.email}? Their computers go back to the free plan when they next check.`)) return;
+          take.disabled = true; fail("");
+          const { error } = await sb.rpc("admin_take_pro", { student: s.id, reason: why.value.trim() });
+          if (error) { take.disabled = false; return fail(error.message); }
+          await find(email); $("result").prepend(el("div", "banner good", `Pro taken away from ${s.email}.`));
+        };
+      }
+      give.onclick = async () => {
+        if (!why.value.trim()) return fail("Say why you're giving Pro.");
+        let end = null;
+        if (f2.checked) { end = new Date(until.value + "T23:59:59"); if (isNaN(end) || end <= new Date()) return fail("Choose a date in the future."); }
+        if (!confirm(`Give ${s.email} Pro for free ${end ? "until " + day(end.toISOString()) : "forever"}?`)) return;
+        give.disabled = true; fail("");
+        const { error } = await sb.rpc("admin_give_pro", { student: s.id, until: end ? end.toISOString() : null, reason: why.value.trim() });
+        if (error) { give.disabled = false; return fail(error.message); }
+        await find(email);
+        $("result").prepend(el("div", "banner good", `${s.email} has Pro ${end ? "until " + day(end.toISOString()) : "forever"}. Their computers pick it up the next time they check, usually within a few minutes of ClassGuard being open.`));
+      };
+      pro.append(form);
+    } else pro.append(el("p", "muted small", "They pay through Stripe. Refunds and cancelling are done there."));
+    for (const g of s.grants || []) {
+      const r = el("div", "row"); const t = el("div", "t");
+      t.append(el("b", null, g.action === "give" ? `Given ${g.until ? "until " + day(g.until) : "forever"}` : "Taken away"),
+               el("span", null, `${when(g.created_at)}${g.by ? " · by " + g.by : ""} · ${g.reason}`));
+      r.append(t); pro.append(r);
+    }
+    box.append(pro);
 
     const par = el("div", "card"); par.append(el("p", "label", "Parents"));
     if (!s.parents.length) par.append(el("p", "muted small", "No parents linked. Be extra careful: nobody will be alerted except the student."));
