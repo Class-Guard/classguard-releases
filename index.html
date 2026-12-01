@@ -385,6 +385,12 @@ if (new Date().getMonth() === 11 || /[?&]christmas\b/.test(location.search)) doc
   .btn.buy:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); filter: brightness(1.15); }
   .festive .btn.buy, .festive .btn.buy:hover { background: var(--xmas); border-color: var(--xmas); color: #fff; }
   .buy-off { margin-left: 2px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .18); font-size: 14px; }
+  /* Buy buttons for someone who already has Pro: still shown, clearly switched off. */
+  .btn.owned, .btn.owned:hover, .linkbtn.owned { opacity: .45; filter: grayscale(.7); cursor: not-allowed; transform: none !important; }
+  .linkbtn.owned { text-decoration: line-through; }
+  .btn.owned ~ .trial-note { display: none; }
+  .owned-note { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--panel2); color: var(--accent); font: 500 14px var(--text); white-space: nowrap; }
+  .compare .owned-note { display: flex; width: fit-content; margin-top: 10px; }
   .compare .trial-note { display: block; margin-top: 10px; font: 400 13px/1.4 var(--text); color: var(--muted); }
   @media (prefers-reduced-motion: no-preference) {
     dialog.acct[open] { animation: acct-in 260ms var(--ease-out); }
@@ -1207,6 +1213,22 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
   $("acct-btn").addEventListener("click", openAcct);
   $("acct-close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  // Someone who already has Pro still sees the Buy buttons, but switched off and labelled, so it's obvious why.
+  const owned = (has) => {
+    document.querySelectorAll("[data-buy]").forEach((b) => {
+      if (b.closest("#acct")) return;
+      b.disabled = has; b.classList.toggle("owned", has);
+      if (has) b.setAttribute("aria-describedby", "owned-note"); else b.removeAttribute("aria-describedby");
+      const next = b.nextElementSibling;
+      if (b.classList.contains("pay-monthly")) return;   // the main button beside it carries the label
+      if (has && !(next && next.classList.contains("owned-note"))) {
+        const n = document.createElement("span"); n.className = "owned-note"; n.textContent = "✓ You already have Pro";
+        if (!document.getElementById("owned-note")) n.id = "owned-note";
+        b.after(n);
+      }
+      if (!has && next && next.classList.contains("owned-note")) next.remove();
+    });
+  };
   const render = async () => {
     const user = session && session.user;
     $("acct-signed-out").hidden = !!user; $("acct-signed-in").hidden = !user;
@@ -1215,7 +1237,7 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
     btn.querySelector("svg").style.display = user ? "none" : "";
     if (user) { const w = document.createElement("span"); w.className = "who"; w.setAttribute("aria-hidden", "true"); w.textContent = (user.email || "?")[0].toUpperCase(); btn.prepend(w); }
     btn.setAttribute("aria-label", user ? `Account: ${user.email}` : "Sign in");
-    if (!user) return;
+    if (!user) { owned(false); return; }
     $("acct-email").textContent = user.email || "Signed in";
     const { data } = await sb.from("profiles").select("*").eq("user_id", user.id).maybeSingle();
     const pr = data || {}, now = Date.now();
@@ -1227,6 +1249,7 @@ try { if (/[?&]code=/.test(location.search) && localStorage.getItem("cg.parentRe
     if (byParent && paid) plan += " · paid for by a parent";
     $("acct-plan").textContent = plan;
     $("acct-buy").hidden = paid; $("acct-manage").hidden = !pr.stripe_customer_id || byParent;
+    owned(paid || pr.plan === "early_access");
   };
   const call = async (fn, body) => {
     const { data } = await sb.auth.getSession(); const t = data.session && data.session.access_token;
