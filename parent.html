@@ -251,6 +251,13 @@
       <p class="muted small" style="margin:10px 0 0">You pay on Stripe's secure page; Pro goes on their account and reaches their computers by itself. Receipts come to you.</p>
       <p class="bad small" id="pro-err" role="alert" style="margin:10px 0 0" hidden></p>
     </div>
+    <div class="card" id="sub-card" hidden>
+      <p class="label" style="margin:0 0 6px">ClassGuard Pro</p>
+      <p style="margin:0" id="sub-text"></p>
+      <div class="pro-actions"><button id="sub-manage">Manage subscription</button></div>
+      <p class="muted small" style="margin:10px 0 0">Change the card, get receipts, switch between monthly and yearly, or cancel. Cancelling keeps Pro until the end of the time paid for.</p>
+      <p class="bad small" id="sub-err" role="alert" style="margin:10px 0 0" hidden></p>
+    </div>
 <details class="card fold" id="requests" hidden><summary><span class="label">Requests</span><span class="badge" id="requests-badge"></span></summary><div class="fold-body">
       <p class="muted small" style="margin:0 0 4px">The first time, your child confirms you on each of their computers with their ClassGuard PIN (Settings → Account &amp; devices → Parents). Until then your approvals won't unlock that computer.</p>
       <div id="request-list"></div></div></details>
@@ -558,11 +565,16 @@
     document.querySelectorAll('#pro-card [data-price="monthly"]').forEach((e) => { e.textContent = money(p.monthly_cents) + " a month"; });
   });
   async function renderPro(link) {
-    const card = $("pro-card"), name = nameOf(link); card.hidden = true; $("pro-err").hidden = true;
-    if (link.removed_at) return;
+    const card = $("pro-card"), name = nameOf(link); card.hidden = true; $("pro-err").hidden = true; $("sub-card").hidden = true; $("sub-err").hidden = true;
     const { data: plan } = await sb.rpc("cg_child_plan", { student: link.student_id });
     if (!plan || current !== link) return;
+    if (link.removed_at && !(plan.plan === "active" && plan.paid_by_me)) return;   // unlinked: only the subscription they pay for
     const day = (v) => new Date(v).toLocaleDateString("en-AU", { day: "numeric", month: "long" });
+    if (plan.plan === "active" && plan.paid_by_me) {   // this parent pays: let them manage it
+      const end = plan.current_period_end ? day(plan.current_period_end) : null;
+      $("sub-text").textContent = `You pay for ${name}'s ClassGuard Pro.` + (end ? (plan.cancel_at_period_end ? ` It's cancelled and ends on ${end}.` : ` It renews on ${end}.`) : "");
+      $("sub-card").hidden = false; return;
+    }
     if (plan.plan === "active" || plan.plan === "early_access") return;   // already paid for (or early access)
     if (plan.plan === "trial" && plan.pro) {
       $("pro-title").textContent = `Keep ClassGuard Pro going for ${name}`;
@@ -582,6 +594,14 @@
     } catch (e) { $("pro-err").textContent = e.message; $("pro-err").hidden = false; btn.disabled = false; btn.innerHTML = label; }
   };
   $("pro-yearly").onclick = (e) => buyFor("yearly", e.currentTarget);
+  $("sub-manage").onclick = async (e) => {
+    const btn = e.currentTarget, label = btn.textContent; btn.disabled = true; btn.textContent = "Opening Stripe…"; $("sub-err").hidden = true;
+    try {
+      const { data, error } = await sb.functions.invoke("portal", { body: { student: current.student_id } });
+      if (error) { let msg = "Couldn't open subscription settings. Try again in a minute."; try { msg = (await error.context.json()).error || msg; } catch {} throw new Error(msg); }
+      location.href = data.url;
+    } catch (err) { $("sub-err").textContent = err.message; $("sub-err").hidden = false; btn.disabled = false; btn.textContent = label; }
+  };
   $("pro-monthly").onclick = (e) => buyFor("monthly", e.currentTarget);
 
   async function render(link) {
@@ -731,7 +751,7 @@
     setBadge("requests", waiting ? `${waiting} waiting` : "", "warn");
     for (const q of requests) {
       const box = el("div", "request");
-      const what = q.kind === "break" ? `A ${q.minutes}-minute break` : `Holiday Mode until ${when(q.until)}`;
+      const what = q.kind === "break" ? `A ${q.minutes}-minute break` : q.kind === "homework" ? `Homework done: ${q.homework_title || "a task"}` : `Holiday Mode until ${when(q.until)}`;
       const head = el("div", "row"); const tt = el("div", "t"); tt.append(el("b", null, what), el("span", null, `Asked ${when(q.created_at)}${q.reason ? " · “" + q.reason + "”" : ""}`));
       const pill = { pending: ["Waiting for you", "warn"], approved: ["Approved", ""], declined: ["Declined", "bad"], cancelled: ["Cancelled", "bad"] }[q.status];
       head.append(tt, el("span", "pill " + pill[1], pill[0])); box.append(head);
@@ -743,6 +763,8 @@
           if (!options.includes(q.minutes)) options.push(q.minutes); options.sort((a, b) => a - b);
           for (const m of options) { const o = el("option", null, m >= 60 ? `${m / 60 === Math.floor(m / 60) ? m / 60 : (m / 60).toFixed(1)} hour${m === 60 ? "" : "s"}` : `${m} minutes`); o.value = m; if (m === q.minutes) o.selected = true; choice.append(o); }
           f.append(choice); box.append(f);
+        } else if (q.kind === "homework") {
+          box.append(el("p", "muted small", "Approving counts this task as done on their computer, as if they'd entered the PIN. If it isn't finished, decline and say why."));
         } else {
           const f = el("div", "field"); f.append(el("label", null, "Until"));
           untilInput = el("input"); untilInput.type = "datetime-local";
@@ -750,7 +772,7 @@
           f.append(untilInput); box.append(f);
         }
         const nf = el("div", "field"); nf.append(el("label", null, "Note for them (optional)"));
-        const note = el("textarea"); note.maxLength = 120; note.rows = 2; note.placeholder = "e.g. Finish your maths first, then have a break";
+        const note = el("textarea"); note.maxLength = 120; note.rows = 2; note.placeholder = q.kind === "homework" ? "e.g. Well done! / Please finish questions 8 to 10 first" : "e.g. Finish your maths first, then have a break";
         nf.append(note); box.append(nf);
         const actions = el("div", "actions");
         const yes = el("button", "primary", "Approve"), no = el("button", null, "Decline");
@@ -767,6 +789,7 @@
         actions.append(no, yes); box.append(actions);
       } else {
         if (q.status === "approved" && q.approved_until) box.append(el("p", "muted small", `Unlocked until ${when(q.approved_until)}.`));
+        if (q.status === "approved" && q.kind === "homework") box.append(el("p", "muted small", "Counted as done on their computer."));
         if (q.note) box.append(el("div", "note", `Your note: “${q.note}”`));
       }
       box.id = "request-" + q.id;
