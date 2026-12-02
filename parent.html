@@ -442,7 +442,7 @@
         sw("email", "Email me too", me.email ? "To " + me.email : null);
         // A test that only sends the email (handy for parents who don't use phone notifications).
         const row = el("div", "cg-row"); const tt = el("div", "grow"); tt.append(document.createTextNode("Test email"));
-        tt.append(el("small", null, "Check it arrives, and isn't in spam"));
+        tt.append(el("small", null, "Make sure it isn't in spam"));
         const b = el("button", null, "Send a test email");
         const sync = () => { b.disabled = !info.prefs.email; b.title = info.prefs.email ? "" : "Turn on Email me too first"; };
         sync(); sec.addEventListener("prefs", sync);
