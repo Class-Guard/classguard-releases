@@ -431,14 +431,29 @@
       const sw = (key, label, small) => {
         const row = el("div", "cg-row"); const tt = el("div", "grow"); tt.append(document.createTextNode(label)); if (small) tt.append(el("small", null, small));
         const wrap = el("label", "cg-switch"); const input = el("input"); input.type = "checkbox"; input.checked = !!info.prefs[key]; input.setAttribute("aria-label", label);
-        input.onchange = async () => { input.disabled = true; try { info.prefs = (await notify("prefs", { prefs: { [key]: input.checked } })).prefs; } catch (e) { input.checked = !input.checked; alert(e.message); } input.disabled = false; };
+        input.onchange = async () => { input.disabled = true; try { info.prefs = (await notify("prefs", { prefs: { [key]: input.checked } })).prefs; } catch (e) { input.checked = !input.checked; alert(e.message); } input.disabled = false; sec.dispatchEvent(new Event("prefs")); };
         wrap.append(input, el("span")); row.append(tt, wrap); sec.append(row);
       };
       sw("requests", "Break and holiday requests", "When a child asks for time");
       sw("alerts", "Protection alerts", "Protection off, ClassGuard quit or removed, wrong PIN, a parent removed");
       sw("holiday", "Holiday Mode and PIN resets");
       sw("stale", "Hasn't checked in", "A computer quiet for 2 days");
-      if (info.email) sw("email", "Email me too", me.email ? "To " + me.email : null);
+      if (info.email) {
+        sw("email", "Email me too", me.email ? "To " + me.email : null);
+        // A test that only sends the email (handy for parents who don't use phone notifications).
+        const row = el("div", "cg-row"); const tt = el("div", "grow"); tt.append(document.createTextNode("Test email"));
+        tt.append(el("small", null, "Check it arrives, and isn't in spam"));
+        const b = el("button", null, "Send a test email");
+        const sync = () => { b.disabled = !info.prefs.email; b.title = info.prefs.email ? "" : "Turn on Email me too first"; };
+        sync(); sec.addEventListener("prefs", sync);
+        b.onclick = async () => {
+          b.disabled = true; b.textContent = "Sending…";
+          try { const r = await notify("test", { only: "email" }); b.textContent = r.emailed ? "Sent. Check your inbox" : "Couldn't send"; }
+          catch (e) { b.textContent = "Couldn't send"; alert(e.message); }
+          setTimeout(() => { b.textContent = "Send a test email"; sync(); }, 6000);
+        };
+        row.append(tt, b); sec.append(row);
+      }
       // Devices
       for (const d of info.devices) {
         const row = el("div", "cg-row"); const tt = el("div", "grow"); tt.append(document.createTextNode(d.label || "A device"));
