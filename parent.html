@@ -330,7 +330,11 @@
   cgSettings.addSection("Account", (sec, close) => {
     if (!me) { const p = el("p", "muted small", "Not signed in."); p.style.margin = "0"; sec.append(p); return; }
     const r = el("div", "cg-row"); const t = el("div", "grow"); t.append(document.createTextNode(me.email || "Signed in")); const sm = el("small", null, "Signed in with Google"); t.append(sm);
-    const out = el("button", null, "Sign out"); out.onclick = async () => { await sb.auth.signOut(); location.reload(); };
+    // Signing out also stops notifications on this device, so the next person using it doesn't get them.
+    const out = el("button", null, "Sign out"); out.onclick = async () => {
+      out.disabled = true;
+      try { const here = await thisEndpoint(); if (here) { await notify("unsubscribe", { endpoint: here }).catch(() => {}); const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); await sub?.unsubscribe(); } } catch {}
+      await sb.auth.signOut(); location.reload(); };
     r.append(t, out); sec.append(r);
     // Delete this parent account and everything it stores (functions/delete-account). Students keep their own data.
     const d = el("div", "cg-row"); const dt = el("div", "grow"); dt.append(document.createTextNode("Delete account"));
