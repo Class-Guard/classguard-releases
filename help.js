@@ -128,6 +128,11 @@
     function ask(text) {
       text = text.trim(); if (!text) return;
       say(esc(text), "me");
+      // Someone who might be in danger gets real help first, never a product answer.
+      if (/\b(suicid\w*|kill (my)?self|end (my|it all)|self[- ]?harm\w*|hurt(ing)? myself|cut(ting)? myself|want to die|don'?t want to (live|be here)|abus(e|ed|ing)|unsafe at home)\b/i.test(text)) {
+        say(`I'm really sorry you're going through this. You don't have to deal with it alone. Please talk to someone now:<br>• <b>Kids Helpline</b>: <a href="tel:1800551800">1800 55 1800</a> (ages 5 to 25, any time, free) or <a href="https://kidshelpline.com.au">kidshelpline.com.au</a> for web chat<br>• <b>Lifeline</b>: <a href="tel:131114">13 11 14</a>, any time<br>• <b>In danger right now:</b> call <a href="tel:000">000</a><br>A parent, teacher or school counsellor can help too.`, "bot");
+        chips.replaceChildren(); return;
+      }
       if (/\b\d{4,8}\b/.test(text) && /pin|code|password/i.test(text)) { say("Please don't share a PIN or password here, or anywhere. Nobody from ClassGuard will ever ask for one.", "bot"); return; }
       const hit = find(text);
       setTimeout(() => {
