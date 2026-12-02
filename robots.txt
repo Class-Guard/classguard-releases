@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /link-discord.html
+Disallow: /thanks.html
+
+Sitemap: https://classguard.app/sitemap.xml
