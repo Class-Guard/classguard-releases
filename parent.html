@@ -195,6 +195,7 @@
     .stat { transition: transform 200ms var(--ease-out); }
     @media (hover: hover) and (pointer: fine) { .stat:hover { transform: translateY(-2px); } }
   }
+  label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -673,7 +674,8 @@
       sb.from("shared_homework").select("*").eq("student_id", sid).order("due_at", { ascending: true, nullsFirst: false }).limit(200),
     ]);
     if (sum.error || ev.error || req.error) return fail("Couldn't load reports. Pull down to refresh.");
-    const rows = sum.data || [], events = ev.data || [], requests = req.data || [];
+    // Copies made when a parent unlocked several computers at once are shown on the original request, not on their own.
+    const rows = sum.data || [], events = ev.data || [], requests = (req.data || []).filter((q) => !q.copied_from);
     renderHomework(link, hw.error ? [] : hw.data || []);
     // The homework list needs ClassGuard 0.23.2 or later on their computer. If every computer is older, say so
     // instead of "no homework" (their summary may well show open tasks).
@@ -847,6 +849,20 @@
           const u = new Date(q.until); untilInput.value = new Date(u.getTime() - u.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
           f.append(untilInput); box.append(f);
         }
+        // Which computers to unlock: the one that asked, plus any of their other computers the parent ticks.
+        const picks = [];
+        if (q.kind === "break" || q.kind === "holiday") {
+          const others = Object.values(devices).filter((d) => d.device_id !== q.device_id);
+          if (others.length) {
+            const f = el("div", "field"); f.append(el("label", null, "Unlock on"));
+            const name = (d) => d.platform === "windows" ? "Windows PC" : d.platform === "macos" ? "Mac" : "Computer";
+            const line = (d, asked) => { const l = el("label", "check"); const c = el("input"); c.type = "checkbox"; c.checked = true; c.disabled = asked;
+              l.append(c, document.createTextNode(" " + name(d) + (asked ? " (asked)" : ""))); if (!asked) picks.push({ c, id: d.device_id }); return l; };
+            f.append(line(devices[q.device_id] || { device_id: q.device_id, platform: "" }, true));
+            for (const d of others) f.append(line(d, false));
+            box.append(f);
+          }
+        }
         const nf = el("div", "field"); nf.append(el("label", null, "Note for them (optional)"));
         const note = el("textarea"); note.maxLength = 120; note.rows = 2; note.placeholder = q.kind === "homework" ? "e.g. Well done! / Please finish questions 8 to 10 first" : "e.g. Finish your maths first, then have a break";
         nf.append(note); box.append(nf);
@@ -856,6 +872,7 @@
           yes.disabled = no.disabled = true;
           const body = { requestId: q.id, approve, note: note.value.trim().slice(0, 120) };
           if (approve && choice) body.minutes = Number(choice.value);
+          if (approve && picks.length) body.devices = picks.filter((p) => p.c.checked).map((p) => p.id);
           if (approve && untilInput) { const d = new Date(untilInput.value); if (isNaN(d) || d <= new Date()) { fail("Choose an end time in the future."); yes.disabled = no.disabled = false; return; } body.until = d.toISOString(); }
           const { data, error } = await sb.functions.invoke("decide-request", { body });
           if (error || (data && data.error)) { fail((data && data.error) || "Couldn't send your answer. Try again."); yes.disabled = no.disabled = false; return; }
@@ -864,7 +881,8 @@
         yes.onclick = () => decide(true); no.onclick = () => decide(false);
         actions.append(no, yes); box.append(actions);
       } else {
-        if (q.status === "approved" && q.approved_until) box.append(el("p", "muted small", `Unlocked until ${when(q.approved_until)}.`));
+        const copies = (req.data || []).filter((c) => c.copied_from === q.id).length;
+        if (q.status === "approved" && q.approved_until) box.append(el("p", "muted small", `Unlocked until ${when(q.approved_until)}${copies ? ` on ${copies + 1} computers` : ""}.`));
         if (q.status === "approved" && q.kind === "homework") box.append(el("p", "muted small", "Counted as done on their computer."));
         if (q.note) box.append(el("div", "note", `Your note: “${q.note}”`));
       }
