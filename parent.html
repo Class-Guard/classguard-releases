@@ -195,6 +195,7 @@
     .stat { transition: transform 200ms var(--ease-out); }
     @media (hover: hover) and (pointer: fine) { .stat:hover { transform: translateY(-2px); } }
   }
+  .custom-length { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .custom-length input { width: 90px; }
   label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; margin: 6px 0; }
 </style>
 </head>
@@ -834,13 +835,19 @@
       const pill = { pending: ["Waiting for you", "warn"], approved: ["Approved", ""], declined: ["Declined", "bad"], cancelled: ["Cancelled", "bad"] }[q.status];
       head.append(tt, el("span", "pill " + pill[1], pill[0])); box.append(head);
       if (q.status === "pending" && !link.removed_at) {
-        let choice = null, untilInput = null;
+        let choice = null, untilInput = null, customInput = null;
         if (q.kind === "break") {
           const f = el("div", "field"); f.append(el("label", null, "How long"));
-          choice = el("select"); const options = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+          choice = el("select"); const options = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240];
           if (!options.includes(q.minutes)) options.push(q.minutes); options.sort((a, b) => a - b);
           for (const m of options) { const o = el("option", null, m >= 60 ? `${m / 60 === Math.floor(m / 60) ? m / 60 : (m / 60).toFixed(1)} hour${m === 60 ? "" : "s"}` : `${m} minutes`); o.value = m; if (m === q.minutes) o.selected = true; choice.append(o); }
-          f.append(choice); box.append(f);
+          // "Custom…": any whole number of minutes from 5 to 240 (the server's limit).
+          const own = el("option", null, "Custom…"); own.value = "custom"; choice.append(own);
+          const customBox = el("div", "custom-length"); customBox.hidden = true;
+          customInput = el("input"); customInput.type = "number"; customInput.min = "5"; customInput.max = "240"; customInput.step = "1"; customInput.value = String(q.minutes || 30);
+          customInput.setAttribute("aria-label", "Break length in minutes"); customBox.append(customInput, el("span", "muted small", "minutes (5 to 240)"));
+          choice.onchange = () => { customBox.hidden = choice.value !== "custom"; if (!customBox.hidden) customInput.focus(); };
+          f.append(choice, customBox); box.append(f);
         } else if (q.kind === "homework") {
           box.append(el("p", "muted small", "Approving counts this task as done on their computer, as if they'd entered the PIN. If it isn't finished, decline and say why."));
         } else {
@@ -871,7 +878,11 @@
         const decide = async (approve) => {
           yes.disabled = no.disabled = true;
           const body = { requestId: q.id, approve, note: note.value.trim().slice(0, 120) };
-          if (approve && choice) body.minutes = Number(choice.value);
+          if (approve && choice) {
+            const m = choice.value === "custom" ? Number(customInput.value) : Number(choice.value);
+            if (!Number.isInteger(m) || m < 5 || m > 240) { fail("Choose a break from 5 to 240 minutes."); yes.disabled = no.disabled = false; return; }
+            body.minutes = m;
+          }
           if (approve && picks.length) body.devices = picks.filter((p) => p.c.checked).map((p) => p.id);
           if (approve && untilInput) { const d = new Date(untilInput.value); if (isNaN(d) || d <= new Date()) { fail("Choose an end time in the future."); yes.disabled = no.disabled = false; return; } body.until = d.toISOString(); }
           const { data, error } = await sb.functions.invoke("decide-request", { body });
